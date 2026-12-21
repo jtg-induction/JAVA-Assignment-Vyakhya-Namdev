@@ -25,8 +25,8 @@ CREATE TABLE residential_details
     city             VARCHAR(100) NOT NULL,
     state            VARCHAR(100) NOT NULL,
     country          VARCHAR(100) NOT NULL,
-    contact_number_1 VARCHAR(20)  NOT NULL,
-    contact_number_2 VARCHAR(20) NULL,
+    contact_number1 VARCHAR(20)  NOT NULL,
+    contact_number2 VARCHAR(20) NULL,
     updated_at       DATETIMEOFFSET(7)    NOT NULL DEFAULT SYSUTCDATETIME(),
     CONSTRAINT fk_residential_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
