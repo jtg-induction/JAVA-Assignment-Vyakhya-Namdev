@@ -1,6 +1,7 @@
 package social.socialnetwork.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import social.socialnetwork.constants.StringConstants;
@@ -9,10 +10,8 @@ import social.socialnetwork.model.enums.MaritalStatus;
 
 @Getter
 @Setter
+@Builder
 public class UserDetailsResponseDto {
-    @JsonProperty(StringConstants.USER_ID)
-    private Long id;
-
     @JsonProperty(StringConstants.FIRST_NAME)
     private String firstName;
 

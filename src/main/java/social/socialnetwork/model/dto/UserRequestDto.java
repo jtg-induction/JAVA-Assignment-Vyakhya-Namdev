@@ -22,7 +22,7 @@ public class UserRequestDto {
     @ValidPassword
     private String password;
 
-    private Boolean active;
+    private Boolean active = true;
 
     @Valid
     @NotNull(message = StringConstants.USER_DETAILS_REQUIRED)

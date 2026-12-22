@@ -3,14 +3,13 @@ package social.socialnetwork.model.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.Builder;
 import social.socialnetwork.constants.StringConstants;
 
 @Getter
 @Setter
+@Builder
 public class OfficialDetailsResponseDto {
-    @JsonProperty(StringConstants.USER_ID)
-    private Long userId;
-
     @JsonProperty(StringConstants.EMPLOYEE_CODE)
     private String employeeCode;
 

@@ -16,19 +16,20 @@ import social.socialnetwork.model.enums.MaritalStatus;
 public class UserDetailsRequestDto {
     @NotBlank(message = StringConstants.FIRST_NAME_REQUIRED)
     @Size(min=Constants.MIN_LENGTH, max=Constants.MAX_LENGTH, message = StringConstants.FIRST_NAME_SIZE)
+    @JsonProperty(StringConstants.FIRST_NAME)
     private String firstName;
 
-    @NotBlank(message = StringConstants.LAST_NAME_REQUIRED)
-    @Size(min=Constants.MIN_LENGTH, max=Constants.MAX_LENGTH, message = StringConstants.LAST_NAME_SIZE)
+    @JsonProperty(StringConstants.LAST_NAME)
     private String lastName;
 
     @NotNull(message = StringConstants.AGE_REQUIRED)
     private Integer age;
 
-    @NotBlank(message = StringConstants.GENDER_REQUIRED)
+    @NotNull(message = StringConstants.GENDER_REQUIRED)
     private Gender gender;
 
-    @NotBlank(message = StringConstants.MARITAL_STATUS_REQUIRED)
+    @NotNull(message = StringConstants.MARITAL_STATUS_REQUIRED)
+    @JsonProperty(StringConstants.MARITAL_STATUS)
     private MaritalStatus maritalStatus;
 
     @Valid

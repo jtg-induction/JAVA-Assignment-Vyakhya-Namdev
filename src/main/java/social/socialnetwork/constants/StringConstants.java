@@ -17,8 +17,6 @@ public class StringConstants {
     public static final String AT_LEAST_ONE_CONTACT_NUMBER_REQUIRED="At least 1 Contact Number Required!";
     public static final String FIRST_NAME_REQUIRED="User First Name required!";
     public static final String FIRST_NAME_SIZE="First Name should be between 2 to 10 characters";
-    public static final String LAST_NAME_REQUIRED="Last Name is required!";
-    public static final String LAST_NAME_SIZE="Last Name should be between 2 to 10 characters";
     public static final String AGE_REQUIRED="Age is required!";
     public static final String GENDER_REQUIRED="Gender is required!";
     public static final String MARITAL_STATUS_REQUIRED="Marital Status is required!";
@@ -33,6 +31,7 @@ public class StringConstants {
     public static final String PASSWORD_SPECIAL_CHAR="Password must contain at least one special character";
     public static final String PASSWORD_NO_SPACES="Password must not contain spaces";
     public static final String USER_DETAILS_REQUIRED="User Details required!";
+    public static final String PASSWORD_INVALID="Invalid Password Provided!";
 
     // JsonProperty constants
     public static final String USER_ID="user_id";
@@ -49,4 +48,16 @@ public class StringConstants {
     public static final String OFFICIAL_DETAILS="official_details";
     public static final String LAST_MODIFIED="last_modified";
     public static final String USER_DETAILS="user_details";
+    public static final String EMAIL="email";
+
+    // Error Strings
+    public static  final String DUPLICATE_EMAIL="User email already exists!";
+    public static  final String COMPANY_DUPLICATE_EMAIL="Company email already exists!";
+    public static  final String DUPLICATE_EMPLOYEE_CODE="Employee code already exists!";
+    public static  final String BAD_REQUEST="Invalid JSON provided!";
+    public static  final String VALIDATION_FAILED="Validation failed!";
+    public static  final String RESOURCE_NOT_FOUND="Resource not found: ";
+    public static  final String UNEXPECTED_ERROR="An unexpected error occurred!";
+    public static  final String DUPLICATE_ENTRY_FOUND="Duplicate entry found!";
+
 }

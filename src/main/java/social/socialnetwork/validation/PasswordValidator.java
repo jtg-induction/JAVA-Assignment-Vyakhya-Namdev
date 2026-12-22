@@ -13,13 +13,11 @@ public class PasswordValidator implements ConstraintValidator<ValidPassword, Str
 
     @Override
     public boolean isValid(String password, ConstraintValidatorContext context) {
-        // Let @NotBlank handle null/empty checks
         if (password == null || password.isBlank()) {
             return true;
         }
 
         List<String> errors = new ArrayList<>();
-
         if (password.length() < Constants.PASSWORD_MIN_LENGTH) {
             errors.add(StringConstants.PASSWORD_SIZE);
         }

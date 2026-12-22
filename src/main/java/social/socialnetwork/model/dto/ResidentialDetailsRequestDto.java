@@ -1,4 +1,5 @@
 package social.socialnetwork.model.dto;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -31,11 +32,13 @@ public class ResidentialDetailsRequestDto {
             regexp = RegexConstants.CONTACT_NUMBER_REGEX,
             message = StringConstants.INVALID_CONTACT_NUMBER
     )
+    @JsonProperty(StringConstants.CONTACT_NO_1)
     private String contactNumber1;
 
     @Pattern(
             regexp = RegexConstants.CONTACT_NUMBER_REGEX,
             message = StringConstants.INVALID_CONTACT_NUMBER
     )
+    @JsonProperty(StringConstants.CONTACT_NO_2)
     private String contactNumber2;
 }

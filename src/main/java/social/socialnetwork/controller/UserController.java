@@ -15,10 +15,10 @@ import social.socialnetwork.service.UserService;
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
-public class UseController {
+public class UserController {
     private final UserService userService;
 
-    @PostMapping("/")
+    @PostMapping("")
     public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserRequestDto request){
         UserResponseDto response = userService.createUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

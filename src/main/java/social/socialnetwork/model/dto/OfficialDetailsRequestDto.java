@@ -1,4 +1,5 @@
 package social.socialnetwork.model.dto;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -13,6 +14,7 @@ import social.socialnetwork.constants.StringConstants;
 @Setter
 public class OfficialDetailsRequestDto {
     @NotBlank(message = StringConstants.EMPLOYEE_CODE_REQUIRED)
+    @JsonProperty(StringConstants.EMPLOYEE_CODE)
     private String employeeCode;
 
     @NotBlank(message = StringConstants.ADDRESS_REQUIRED)
@@ -35,12 +37,15 @@ public class OfficialDetailsRequestDto {
             regexp = RegexConstants.CONTACT_NUMBER_REGEX,
             message = StringConstants.INVALID_CONTACT_NUMBER
     )
+    @JsonProperty(StringConstants.COMPANY_CONTACT_NO)
     private String companyContactNumber;
 
     @NotBlank(message = StringConstants.COMPANY_EMAIL_REQUIRED)
     @Email(message = StringConstants.INVALID_EMAIL_FORMAT)
+    @JsonProperty(StringConstants.COMPANY_CONTACT_EMAIL)
     private String companyEmail;
 
     @NotBlank(message = StringConstants.COMPANY_NAME_REQUIRED)
+    @JsonProperty(StringConstants.COMPANY_NAME)
     private String CompanyName;
 }
