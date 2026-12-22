@@ -8,12 +8,10 @@ CREATE TABLE users
     first_name     VARCHAR(100) NOT NULL,
     last_name      VARCHAR(100) NULL,
     age            BIGINT NULL,
-    gender         VARCHAR(20) NULL,
-    marital_status VARCHAR(20) NULL,
+    gender         ENUM('MALE', 'FEMALE', 'OTHER') NULL,
+    marital_status ENUM('SINGLE', 'MARRIED') NULL,
     created_at     DATETIMEOFFSET(7)    NOT NULL DEFAULT SYSUTCDATETIME(),
-    updated_at     DATETIMEOFFSET(7)    NOT NULL DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT chk_users_gender CHECK (gender IN ('MALE', 'FEMALE', 'OTHER')),
-    CONSTRAINT chk_users_marital_status CHECK (marital_status IN ('SINGLE', 'MARRIED'))
+    updated_at     DATETIMEOFFSET(7)    NOT NULL DEFAULT SYSUTCDATETIME()
 );
 
 -- RESIDENTIAL DETAILS TABLE (One to One mapping with Users)

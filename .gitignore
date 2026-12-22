@@ -1,17 +1,24 @@
-# Compiled output & Maven
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# Compiled output & Gradle
+build/
+.gradle/
+
+# Ignore Gradle GUI config
+gradle-app.setting
+!gradle/wrapper/gradle-wrapper.jar
 
 # IntelliJ IDEA
 .idea/
 *.iws
 *.iml
 *.ipr
+out/
 
 # Environment variables & secrets
 .env
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
 
 # Auto-generated Spring docs
 HELP.md
