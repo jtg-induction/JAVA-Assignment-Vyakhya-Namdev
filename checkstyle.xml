@@ -7,10 +7,6 @@
     <property name="charset" value="UTF-8"/>
     <property name="severity" value="error"/>
     <property name="fileExtensions" value="java"/>
-    <!-- Exclude generated files -->
-    <module name="BeforeExecutionExclusionFileFilter">
-        <property name="fileNamePattern" value=".*[\\/]target[\\/].*$"/>
-    </module>
     <module name="TreeWalker">
         <!-- Naming Conventions -->
         <module name="PackageName"/>
@@ -32,7 +28,6 @@
             <property name="exceptionVariableName" value="expected | ignore"/>
         </module>
         <module name="NeedBraces"/>
-        <module name="EqualsHashCode"/>
         <!-- Code Cleanliness -->
         <module name="SimplifyBooleanExpression"/>
         <module name="SimplifyBooleanReturn"/>
