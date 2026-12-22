@@ -1,0 +1,26 @@
+package social.socialnetwork.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import social.socialnetwork.model.dto.UserRequestDto;
+import social.socialnetwork.model.dto.UserResponseDto;
+import social.socialnetwork.service.UserService;
+
+@RestController
+@RequestMapping("/api/user")
+@RequiredArgsConstructor
+public class UseController {
+    private final UserService userService;
+
+    @PostMapping("/")
+    public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserRequestDto request){
+        UserResponseDto response = userService.createUser(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+}
