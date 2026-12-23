@@ -1,0 +1,11 @@
+# Compiled output & Gradle
+build/
+.gradle/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Environment variables & secrets
+.env

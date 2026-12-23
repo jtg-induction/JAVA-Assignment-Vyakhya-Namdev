@@ -1,0 +1,16 @@
+# Default / Shared configuration
+spring:
+  application:
+    name: socialnetwork
+  profiles:
+    active: dev
+  config:
+    import: optional:file:.env[.properties]
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+server:
+  port: 8080
