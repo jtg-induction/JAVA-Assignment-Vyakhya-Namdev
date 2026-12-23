@@ -25,7 +25,7 @@ public class OfficialDetails {
   private Long id;
 
   @OneToOne(fetch = FetchType.LAZY)
-  @JoinColumn(referencedColumnName = "id", nullable = false, unique = true)
+  @JoinColumn(nullable = false, unique = true)
   private Users user;
 
   @Column(nullable = false, unique = true)
@@ -34,10 +34,10 @@ public class OfficialDetails {
   @Column(nullable = false)
   private String address;
 
-  @Column(length = 100, nullable = false)
+  @Column(nullable = false)
   private String city;
 
-  @Column(length = 100, nullable = false)
+  @Column(nullable = false)
   private String state;
 
   @Column(nullable = false)

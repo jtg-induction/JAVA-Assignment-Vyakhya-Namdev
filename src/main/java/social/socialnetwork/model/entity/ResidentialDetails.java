@@ -24,16 +24,16 @@ public class ResidentialDetails {
   private Long id;
 
   @OneToOne(fetch = FetchType.LAZY)
-  @JoinColumn(referencedColumnName = "id", unique = true, nullable = false)
+  @JoinColumn(unique = true, nullable = false)
   private Users user;
 
   @Column(nullable = false)
   private String address;
 
-  @Column(length = 100, nullable = false)
+  @Column(nullable = false)
   private String city;
 
-  @Column(length = 100, nullable = false)
+  @Column(nullable = false)
   private String state;
 
   @Column(nullable = false)

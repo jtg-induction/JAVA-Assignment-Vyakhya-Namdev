@@ -32,8 +32,10 @@ public class Users {
   @Column(nullable = false)
   private String firstName;
 
+  @Column(nullable = false)
   private String lastName;
 
+  @Column(nullable = false)
   private Integer age;
 
   @Enumerated(EnumType.STRING)
