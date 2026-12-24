@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,8 +14,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.server.ResponseStatusException;
+import social.socialnetwork.constants.StringConstants;
+import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
+import social.socialnetwork.model.dto.AuthenticateUserResponseDto;
+import social.socialnetwork.model.dto.AuthenticationUserDetailsResponseDto;
 import social.socialnetwork.model.dto.OfficialDetailsRequestDto;
 import social.socialnetwork.model.dto.ResidentialDetailsRequestDto;
+import social.socialnetwork.model.dto.TokenReponseDto;
 import social.socialnetwork.model.dto.UserDetailsRequestDto;
 import social.socialnetwork.model.dto.UserRequestDto;
 import social.socialnetwork.model.dto.UserResponseDto;
@@ -28,6 +34,8 @@ class UserControllerTest {
     @InjectMocks private UserController userController;
     private UserRequestDto requestDto;
     private UserResponseDto responseDto;
+    private AuthenticateUserRequestDto authRequestDto;
+    private AuthenticateUserResponseDto authResponseDto;
 
     @BeforeEach
     void setUp() {
@@ -69,6 +77,25 @@ class UserControllerTest {
                         .userId(1L)
                         .email("vyakhya.namdev@example.com")
                         .active(true)
+                        .build();
+
+        authRequestDto = new AuthenticateUserRequestDto();
+        authRequestDto.setEmail("vyakhya.namdev@example.com");
+        authRequestDto.setPassword("Password@123");
+        TokenReponseDto tokenDto = new TokenReponseDto();
+        tokenDto.setKey("mock.jwt.token");
+        tokenDto.setExpiryTime(60L);
+        AuthenticationUserDetailsResponseDto userDetailsDto = new AuthenticationUserDetailsResponseDto();
+        userDetailsDto.setUserId(1L);
+        userDetailsDto.setActive(true);
+        userDetailsDto.setEmail("vyakhya.namdev@example.com");
+        userDetailsDto.setFirstName("Vyakhya");
+        userDetailsDto.setLastName("Namdev");
+        userDetailsDto.setLastModified(Instant.now());
+        authResponseDto =
+                AuthenticateUserResponseDto.builder()
+                        .token(tokenDto)
+                        .user(userDetailsDto)
                         .build();
     }
 
@@ -119,5 +146,42 @@ class UserControllerTest {
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
         assertEquals("Employee Code already exists!", ex.getReason());
         verify(userService, times(1)).createUser(requestDto);
+    }
+
+    @Test
+    void authenticateUser_ValidCredentials_ReturnsOkResponse() {
+        when(userService.authenticateUser(any(AuthenticateUserRequestDto.class)))
+                .thenReturn(authResponseDto);
+        ResponseEntity<AuthenticateUserResponseDto> response =
+                userController.authenticateUser(authRequestDto);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertNotNull(response.getBody().getToken());
+        assertEquals("mock.jwt.token", response.getBody().getToken().getKey());
+        assertEquals(60L, response.getBody().getToken().getExpiryTime());
+        assertNotNull(response.getBody().getUser());
+        assertEquals(1L, response.getBody().getUser().getUserId());
+        assertEquals("vyakhya.namdev@example.com", response.getBody().getUser().getEmail());
+        assertEquals("Vyakhya", response.getBody().getUser().getFirstName());
+        assertEquals("Namdev", response.getBody().getUser().getLastName());
+        assertTrue(response.getBody().getUser().isActive());
+        verify(userService, times(1)).authenticateUser(authRequestDto);
+    }
+
+    @Test
+    void authenticateUser_InvalidCredentials_ThrowsUnauthorizedException() {
+        when(userService.authenticateUser(any(AuthenticateUserRequestDto.class)))
+                .thenThrow(new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED, StringConstants.INVALID_CREDENTIALS));
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userController.authenticateUser(authRequestDto));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertEquals(StringConstants.INVALID_CREDENTIALS, ex.getReason());
+        verify(userService, times(1)).authenticateUser(authRequestDto);
     }
 }

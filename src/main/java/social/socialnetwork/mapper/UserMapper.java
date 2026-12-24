@@ -7,6 +7,10 @@ import social.socialnetwork.model.entity.Users;
 import social.socialnetwork.model.entity.ResidentialDetails;
 import social.socialnetwork.model.entity.OfficialDetails;
 
+import social.socialnetwork.model.dto.UserRequestDto;
+import social.socialnetwork.model.dto.ResidentialDetailsRequestDto;
+import social.socialnetwork.model.dto.OfficialDetailsRequestDto;
+
 @Mapper(componentModel = "spring")
 public interface UserMapper {
     @Mapping(target = "password", source = "encodedPassword")
@@ -46,4 +50,17 @@ public interface UserMapper {
     @Mapping(target = "companyContactNo", source = "contactNumber")
     @Mapping(target = "companyContactEmail", source = "companyEmail")
     OfficialDetailsResponseDto toOfficialResponseDto(OfficialDetails off);
+
+    @Mapping(target = "token", expression = "java(toTokenResponseDto(token, expirationMinutes))")
+    @Mapping(target = "user", source = "user")
+    AuthenticateUserResponseDto toAuthenticateUserResponseDto(Users user, String token, long expirationMinutes);
+
+    @Mapping(target = "key", source = "token")
+    @Mapping(target = "expiryTime", source = "expirationMinutes")
+    TokenReponseDto toTokenResponseDto(String token, long expirationMinutes);
+
+    @Mapping(target = "userId", source = "id")
+    @Mapping(target = "active", source = "isActive")
+    @Mapping(target = "lastModified", source = "updatedAt")
+    AuthenticationUserDetailsResponseDto toAuthenticationUserDetailsResponseDto(Users user);
 }

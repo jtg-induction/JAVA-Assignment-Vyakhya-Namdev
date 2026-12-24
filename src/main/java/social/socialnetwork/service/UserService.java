@@ -2,6 +2,7 @@ package social.socialnetwork.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,6 +25,9 @@ public class UserService {
     private final ResidentialDetailsRepository residentialDetailsRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
+    private final TokenService tokenService;
+    @Value("${jwt.expiration-minutes}")
+    private long expirationMinutes;
 
     @Transactional
     public UserResponseDto createUser(UserRequestDto request){
@@ -67,18 +71,8 @@ public class UserService {
             );
         }
 
-        Instant now = Instant.now();
-        Instant expiresAt = now.plus(expirationMinutes, ChronoUnit.MINUTES);
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("self")
-                .issuedAt(now)
-                .expiresAt(expiresAt)
-                .claim(StringConstants.USER_ID, user.getId())
-                .claim(StringConstants.ACTIVE, user.getIsActive())
-                .build();
-        JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
-        return mapAuthenticationResponse(user, token);
+        String token = tokenService.generateJWTToken(user, expirationMinutes);
+        return userMapper.toAuthenticateUserResponseDto(user, token, expirationMinutes);
     }
 
     private String duplicateFeildException(DataIntegrityViolationException ex){
@@ -89,13 +83,13 @@ public class UserService {
             if (message.contains("company_contact_email")) {
                 return "Company email already exists!";
             }
-            if (message.contains("employee_code")) {
-                return "Employee code already exists!";
+            if (message.contains(StringConstants.EMPLOYEE_CODE)) {
+                return StringConstants.DUPLICATE_EMPLOYEE_CODE;
             }
-            if (message.contains("email")) {
-                return "User email already exists!";
+            if (message.contains(StringConstants.EMAIL)) {
+                return StringConstants.DUPLICATE_EMAIL;
             }
         }
-        return "Duplicate entry found!";
+        return StringConstants.DUPLICATE_ENTRY_FOUND;
     }
 }
