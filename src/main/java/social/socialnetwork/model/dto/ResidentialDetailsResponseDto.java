@@ -2,12 +2,12 @@ package social.socialnetwork.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import social.socialnetwork.constants.StringConstants;
 
-@Getter
-@Setter
+@Data
 @Builder
 public class ResidentialDetailsResponseDto {
     private String address;

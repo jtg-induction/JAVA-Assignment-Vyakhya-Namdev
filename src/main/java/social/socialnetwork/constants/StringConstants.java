@@ -1,6 +1,9 @@
 package social.socialnetwork.constants;
 
-public class StringConstants {
+public final class StringConstants {
+    private StringConstants(){
+
+    }
     public static final String EMPLOYEE_CODE_REQUIRED="Employee Code required!";
     public static final String ADDRESS_REQUIRED="Address Required!";
     public static final String CITY_REQUIRED="City is required!";

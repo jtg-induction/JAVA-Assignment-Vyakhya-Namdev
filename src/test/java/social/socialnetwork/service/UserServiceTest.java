@@ -15,6 +15,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
+import social.socialnetwork.mapper.UserMapper;
 import social.socialnetwork.model.dto.OfficialDetailsRequestDto;
 import social.socialnetwork.model.dto.ResidentialDetailsRequestDto;
 import social.socialnetwork.model.dto.UserDetailsRequestDto;
@@ -35,6 +36,7 @@ class UserServiceTest {
     @Mock private ResidentialDetailsRepository residentialDetailsRepository;
     @Mock private OfficialDetailsRepository officialDetailsRepository;
     @Mock private PasswordEncoder passwordEncoder;
+    @Mock private UserMapper userMapper;
     @InjectMocks private UserService userService;
     private UserRequestDto requestDto;
 
@@ -83,6 +85,14 @@ class UserServiceTest {
                 .thenReturn(false);
         when(passwordEncoder.encode("Vyakhya@123")).thenReturn("$2a$10$hashedPassword");
 
+        ResidentialDetails savedRes = new ResidentialDetails();
+        savedRes.setId(1L);
+        savedRes.setAddress("123 Sector 14");
+
+        OfficialDetails savedOff = new OfficialDetails();
+        savedOff.setId(1L);
+        savedOff.setEmployeeCode("EMP001");
+
         Users savedUser = new Users();
         savedUser.setId(1L);
         savedUser.setEmail("vyakhya.namdev@example.com");
@@ -93,21 +103,19 @@ class UserServiceTest {
         savedUser.setGender(Gender.FEMALE);
         savedUser.setMaritalStatus(MaritalStatus.SINGLE);
         savedUser.setUpdatedAt(Instant.now());
-
-        ResidentialDetails savedRes = new ResidentialDetails();
-        savedRes.setId(1L);
+        savedUser.setResidentialDetails(savedRes);
+        savedUser.setOfficialDetails(savedOff);
         savedRes.setUser(savedUser);
-        savedRes.setAddress("123 Sector 14");
-
-        OfficialDetails savedOff = new OfficialDetails();
-        savedOff.setId(1L);
         savedOff.setUser(savedUser);
-        savedOff.setEmployeeCode("EMP001");
 
+        UserResponseDto expectedResponse = mock(UserResponseDto.class);
+        when(expectedResponse.getUserId()).thenReturn(1L);
+        when(expectedResponse.getEmail()).thenReturn("vyakhya.namdev@example.com");
+
+        when(userMapper.toUserEntity(requestDto, "$2a$10$hashedPassword")).thenReturn(savedUser);
         when(usersRepository.saveAndFlush(any(Users.class))).thenReturn(savedUser);
-        when(residentialDetailsRepository.saveAndFlush(any(ResidentialDetails.class)))
-                .thenReturn(savedRes);
-        when(officialDetailsRepository.saveAndFlush(any(OfficialDetails.class))).thenReturn(savedOff);
+        when(userMapper.toUserResponseDto(savedUser, savedRes, savedOff))
+                .thenReturn(expectedResponse);
 
         // Act (when)
         UserResponseDto response = userService.createUser(requestDto);
@@ -118,8 +126,7 @@ class UserServiceTest {
         assertEquals("vyakhya.namdev@example.com", response.getEmail());
         verify(passwordEncoder, times(1)).encode("Vyakhya@123");
         verify(usersRepository, times(1)).saveAndFlush(any(Users.class));
-        verify(residentialDetailsRepository, times(1)).saveAndFlush(any(ResidentialDetails.class));
-        verify(officialDetailsRepository, times(1)).saveAndFlush(any(OfficialDetails.class));
+        verify(userMapper, times(1)).toUserResponseDto(savedUser, savedRes, savedOff);
     }
 
     @Test
@@ -156,6 +163,12 @@ class UserServiceTest {
         when(officialDetailsRepository.existsByEmployeeCode(any())).thenReturn(false);
         when(officialDetailsRepository.existsByCompanyEmail(any())).thenReturn(false);
         when(passwordEncoder.encode(any())).thenReturn("hashed");
+
+        Users userEntity = new Users();
+        userEntity.setResidentialDetails(new ResidentialDetails());
+        userEntity.setOfficialDetails(new OfficialDetails());
+
+        when(userMapper.toUserEntity(requestDto, "hashed")).thenReturn(userEntity);
         when(usersRepository.saveAndFlush(any(Users.class)))
                 .thenThrow(new DataIntegrityViolationException("Unique index violation occurred"));
         ResponseStatusException ex =

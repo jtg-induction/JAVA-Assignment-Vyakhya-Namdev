@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import social.socialnetwork.constants.Constants;
@@ -11,8 +12,7 @@ import social.socialnetwork.constants.StringConstants;
 import social.socialnetwork.model.enums.Gender;
 import social.socialnetwork.model.enums.MaritalStatus;
 
-@Getter
-@Setter
+@Data
 public class UserDetailsRequestDto {
     @NotBlank(message = StringConstants.FIRST_NAME_REQUIRED)
     @Size(min=Constants.MIN_LENGTH, max=Constants.MAX_LENGTH, message = StringConstants.FIRST_NAME_SIZE)

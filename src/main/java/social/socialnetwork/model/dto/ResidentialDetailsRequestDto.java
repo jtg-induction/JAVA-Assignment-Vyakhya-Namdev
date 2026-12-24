@@ -3,14 +3,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import social.socialnetwork.constants.Constants;
 import social.socialnetwork.constants.RegexConstants;
 import social.socialnetwork.constants.StringConstants;
 
-@Getter
-@Setter
+@Data
 public class ResidentialDetailsRequestDto {
     @NotBlank(message = StringConstants.ADDRESS_REQUIRED)
     private String address;

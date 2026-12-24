@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import social.socialnetwork.constants.StringConstants;
+import social.socialnetwork.mapper.UserMapper;
 import social.socialnetwork.model.dto.*;
 import social.socialnetwork.model.entity.OfficialDetails;
 import social.socialnetwork.model.entity.ResidentialDetails;
@@ -25,68 +26,33 @@ public class UserService {
     private final OfficialDetailsRepository officialDetailsRepository;
     private final ResidentialDetailsRepository residentialDetailsRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
 
     @Transactional
-    public UserResponseDto createUser(UserRequestDto request){
+    public UserResponseDto createUser(UserRequestDto request) {
         String email = request.getEmail().trim().toLowerCase();
-        String employeeCode = request.getUserDetails().getOfficialDetails().getEmployeeCode();
-        String companyEmail = request.getUserDetails().getOfficialDetails().getCompanyEmail();
+        String employeeCode = request.getUserDetails().getOfficialDetails().getEmployeeCode().trim();
+        String companyEmail = request.getUserDetails().getOfficialDetails().getCompanyEmail().trim().toLowerCase();
+
+        // Duplicate checks
+        if (usersRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.DUPLICATE_EMAIL);
+        }
+        if (officialDetailsRepository.existsByCompanyEmail(companyEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.COMPANY_DUPLICATE_EMAIL);
+        }
+        if (officialDetailsRepository.existsByEmployeeCode(employeeCode)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.DUPLICATE_EMPLOYEE_CODE);
+        }
 
         try {
-            // duplicates checks
-            if (usersRepository.existsByEmail(email)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.DUPLICATE_EMAIL);
-            }
-            if (officialDetailsRepository.existsByCompanyEmail(companyEmail)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.COMPANY_DUPLICATE_EMAIL);
-            }
-            if (officialDetailsRepository.existsByEmployeeCode(employeeCode)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.DUPLICATE_EMPLOYEE_CODE);
-            }
-
-            // Save User Details
-            Users user = new Users();
-            String hashedPassword = passwordEncoder.encode(request.getPassword());
-            user.setEmail(email);
-            user.setPassword(hashedPassword);
-            user.setIsActive(request.getActive());
-            user.setFirstName(request.getUserDetails().getFirstName());
-            user.setLastName(request.getUserDetails().getLastName());
-            user.setAge(request.getUserDetails().getAge());
-            user.setGender(request.getUserDetails().getGender());
-            user.setMaritalStatus(request.getUserDetails().getMaritalStatus());
+            String encodedPassword = passwordEncoder.encode(request.getPassword());
+            Users user = userMapper.toUserEntity(request, encodedPassword);
+            user.getResidentialDetails().setUser(user);
+            user.getOfficialDetails().setUser(user);
             Users savedUser = usersRepository.saveAndFlush(user);
-
-            // Save Residential Details
-            ResidentialDetailsRequestDto residentialReq =
-                    request.getUserDetails().getResidentialDetails();
-            ResidentialDetails residential = new ResidentialDetails();
-            residential.setUser(savedUser);
-            residential.setAddress(residentialReq.getAddress());
-            residential.setCity(residentialReq.getCity());
-            residential.setState(residentialReq.getState());
-            residential.setCountry(residentialReq.getCountry());
-            residential.setContactNumber1(residentialReq.getContactNumber1());
-            residential.setContactNumber2(residentialReq.getContactNumber2());
-            ResidentialDetails savedResidentialDetails = residentialDetailsRepository.saveAndFlush(residential);
-
-            // Save Official Details
-            OfficialDetailsRequestDto officialReq =
-                    request.getUserDetails().getOfficialDetails();
-            OfficialDetails official = new OfficialDetails();
-            official.setUser(savedUser);
-            official.setAddress(officialReq.getAddress());
-            official.setCity(officialReq.getCity());
-            official.setEmployeeCode(officialReq.getEmployeeCode());
-            official.setCountry(officialReq.getCountry());
-            official.setState(officialReq.getState());
-            official.setContactNumber(officialReq.getCompanyContactNumber());
-            official.setCompanyEmail(companyEmail);
-            official.setCompanyName(officialReq.getCompanyName());
-            OfficialDetails savedOfficialDetails = officialDetailsRepository.saveAndFlush(official);
-
-            return mapCreateUserResponse(savedUser, savedResidentialDetails, savedOfficialDetails);
-        }catch(DataIntegrityViolationException ex){
+            return userMapper.toUserResponseDto(savedUser, savedUser.getResidentialDetails(), savedUser.getOfficialDetails());
+        } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, duplicateFeildException(ex));
         }
     }
@@ -107,42 +73,5 @@ public class UserService {
             }
         }
         return StringConstants.DUPLICATE_ENTRY_FOUND;
-    }
-
-    private UserResponseDto mapCreateUserResponse(Users user, ResidentialDetails res, OfficialDetails off) {
-        return UserResponseDto.builder()
-                .userId(user.getId())
-                .email(user.getEmail())
-                .active(user.getIsActive())
-                .lastModified(user.getUpdatedAt())
-                .userDetails(
-                        UserDetailsResponseDto.builder()
-                                .firstName(user.getFirstName())
-                                .lastName(user.getLastName())
-                                .age(user.getAge())
-                                .gender(user.getGender())
-                                .maritalStatus(user.getMaritalStatus())
-                                .residentialDetails(
-                                        ResidentialDetailsResponseDto.builder()
-                                                .address(res.getAddress())
-                                                .city(res.getCity())
-                                                .state(res.getState())
-                                                .country(res.getCountry())
-                                                .contactNo1(res.getContactNumber1())
-                                                .contactNo2(res.getContactNumber2())
-                                                .build())
-                                .officialDetails(
-                                        OfficialDetailsResponseDto.builder()
-                                                .employeeCode(off.getEmployeeCode())
-                                                .address(off.getAddress())
-                                                .city(off.getCity())
-                                                .state(off.getState())
-                                                .country(off.getCountry())
-                                                .companyContactNo(off.getContactNumber())
-                                                .companyContactEmail(off.getCompanyEmail())
-                                                .companyName(off.getCompanyName())
-                                                .build())
-                                .build())
-                .build();
     }
 }

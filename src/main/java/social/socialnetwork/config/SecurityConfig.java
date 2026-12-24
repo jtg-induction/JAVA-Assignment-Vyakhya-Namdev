@@ -31,7 +31,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(ApiConstants.CREATE_USER_API, ApiConstants.USER_API, ApiConstants.ERROR_API).permitAll()
+                        .requestMatchers(ApiConstants.CREATE_USER_API, ApiConstants.ERROR_API).permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
@@ -49,6 +49,6 @@ public class SecurityConfig {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         ApiError error = new ApiError(status.value(), message != null ? message : status.getReasonPhrase());
-        objectMapper.writeValue(response.getWriter(), error);
+        objectMapper.writeValue(response.getOutputStream(), error);
     }
 }

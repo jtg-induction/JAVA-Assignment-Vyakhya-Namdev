@@ -1,6 +1,9 @@
 package social.socialnetwork.constants;
 
-public class RegexConstants {
+public final class RegexConstants {
+    private RegexConstants(){
+
+    }
     public static final String CONTACT_NUMBER_REGEX="^\\+[1-9]\\d{6,14}$";
     public static final String PASSWORD_UPPERCASE_REGEX = ".*[A-Z].*";
     public static final String PASSWORD_LOWERCASE_REGEX = ".*[a-z].*";

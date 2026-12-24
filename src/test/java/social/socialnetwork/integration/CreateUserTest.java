@@ -7,23 +7,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.test.web.servlet.MockMvc;
 import social.socialnetwork.model.entity.Users;
 import social.socialnetwork.repository.OfficialDetailsRepository;
 import social.socialnetwork.repository.ResidentialDetailsRepository;
 import social.socialnetwork.repository.UsersRepository;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Transactional
-class CreateUserTest {
-    @Autowired private MockMvc mockMvc;
+class CreateUserTest extends BaseIntegrationTest {
     @Autowired private UsersRepository usersRepository;
     @Autowired private ResidentialDetailsRepository residentialDetailsRepository;
     @Autowired private OfficialDetailsRepository officialDetailsRepository;

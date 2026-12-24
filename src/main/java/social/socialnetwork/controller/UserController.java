@@ -13,12 +13,12 @@ import social.socialnetwork.model.dto.UserResponseDto;
 import social.socialnetwork.service.UserService;
 
 @RestController
-@RequestMapping("/api/user")
+@RequestMapping("/api")
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
 
-    @PostMapping("")
+    @PostMapping("/user")
     public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserRequestDto request){
         UserResponseDto response = userService.createUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
