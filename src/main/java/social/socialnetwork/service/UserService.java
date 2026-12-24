@@ -35,7 +35,7 @@ public class UserService {
     private final ResidentialDetailsRepository residentialDetailsRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
-    private final JwtEncoder jwtEncoder;
+    private final TokenService tokenService;
     @Value("${jwt.expiration-minutes}")
     private long expirationMinutes;
 
@@ -81,18 +81,8 @@ public class UserService {
             );
         }
 
-        Instant now = Instant.now();
-        Instant expiresAt = now.plus(expirationMinutes, ChronoUnit.MINUTES);
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("self")
-                .issuedAt(now)
-                .expiresAt(expiresAt)
-                .claim(StringConstants.USER_ID, user.getId())
-                .claim(StringConstants.ACTIVE, user.getIsActive())
-                .build();
-        JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();
-        return mapAuthenticationResponse(user, token);
+        String token = tokenService.generateJWTToken(user, expirationMinutes);
+        return userMapper.toAuthenticateUserResponseDto(user, token, expirationMinutes);
     }
 
     private String duplicateFeildException(DataIntegrityViolationException ex){

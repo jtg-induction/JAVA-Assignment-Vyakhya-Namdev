@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.time.Instant;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,10 +15,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
+import social.socialnetwork.constants.StringConstants;
 import social.socialnetwork.mapper.UserMapper;
+import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
+import social.socialnetwork.model.dto.AuthenticateUserResponseDto;
+import social.socialnetwork.model.dto.AuthenticationUserDetailsResponseDto;
 import social.socialnetwork.model.dto.OfficialDetailsRequestDto;
 import social.socialnetwork.model.dto.ResidentialDetailsRequestDto;
+import social.socialnetwork.model.dto.TokenReponseDto;
 import social.socialnetwork.model.dto.UserDetailsRequestDto;
 import social.socialnetwork.model.dto.UserRequestDto;
 import social.socialnetwork.model.dto.UserResponseDto;
@@ -37,11 +44,16 @@ class UserServiceTest {
     @Mock private OfficialDetailsRepository officialDetailsRepository;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private UserMapper userMapper;
+    @Mock private TokenService tokenService;
     @InjectMocks private UserService userService;
     private UserRequestDto requestDto;
+    private AuthenticateUserRequestDto authRequestDto;
+    private Users existingUser;
+    private final long expirationMinutes = 60L;
 
     @BeforeEach
     void setUp() {
+        ReflectionTestUtils.setField(userService, "expirationMinutes", expirationMinutes);
         ResidentialDetailsRequestDto resDto = new ResidentialDetailsRequestDto();
         resDto.setAddress("123 Sector 14");
         resDto.setCity("Gurugram");
@@ -74,6 +86,18 @@ class UserServiceTest {
         requestDto.setPassword("Vyakhya@123");
         requestDto.setActive(true);
         requestDto.setUserDetails(detailsDto);
+
+        authRequestDto = new AuthenticateUserRequestDto();
+        authRequestDto.setEmail("  Vyakhya.Namdev@Example.com  ");
+        authRequestDto.setPassword("Vyakhya@123");
+        existingUser = new Users();
+        existingUser.setId(1L);
+        existingUser.setEmail("vyakhya.namdev@example.com");
+        existingUser.setPassword("$2a$10$hashedPassword");
+        existingUser.setIsActive(true);
+        existingUser.setFirstName("Vyakhya");
+        existingUser.setLastName("Namdev");
+        existingUser.setUpdatedAt(Instant.now());
     }
 
     @Test
@@ -174,5 +198,84 @@ class UserServiceTest {
         ResponseStatusException ex =
                 assertThrows(ResponseStatusException.class, () -> userService.createUser(requestDto));
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    void authenticateUser_Success() {
+        String normalizedEmail = "vyakhya.namdev@example.com";
+        String mockToken = "mock.jwt.token";
+
+        TokenReponseDto tokenDto = new TokenReponseDto();
+        tokenDto.setKey(mockToken);
+        tokenDto.setExpiryTime(expirationMinutes);
+
+        AuthenticationUserDetailsResponseDto userDetailsDto = new AuthenticationUserDetailsResponseDto();
+        userDetailsDto.setUserId(1L);
+        userDetailsDto.setActive(true);
+        userDetailsDto.setEmail(normalizedEmail);
+        userDetailsDto.setFirstName("Vyakhya");
+        userDetailsDto.setLastName("Namdev");
+        userDetailsDto.setLastModified(existingUser.getUpdatedAt());
+
+        AuthenticateUserResponseDto expectedResponse =
+                AuthenticateUserResponseDto.builder()
+                        .token(tokenDto)
+                        .user(userDetailsDto)
+                        .build();
+
+        when(usersRepository.findByEmail(normalizedEmail)).thenReturn(Optional.of(existingUser));
+        when(passwordEncoder.matches("Vyakhya@123", "$2a$10$hashedPassword")).thenReturn(true);
+        when(tokenService.generateJWTToken(existingUser, expirationMinutes)).thenReturn(mockToken);
+        when(userMapper.toAuthenticateUserResponseDto(existingUser, mockToken, expirationMinutes))
+                .thenReturn(expectedResponse);
+
+        AuthenticateUserResponseDto response = userService.authenticateUser(authRequestDto);
+        assertNotNull(response);
+        assertNotNull(response.getToken());
+        assertEquals(mockToken, response.getToken().getKey());
+        assertEquals(expirationMinutes, response.getToken().getExpiryTime());
+        assertNotNull(response.getUser());
+        assertEquals(1L, response.getUser().getUserId());
+        assertEquals(normalizedEmail, response.getUser().getEmail());
+        assertEquals("Vyakhya", response.getUser().getFirstName());
+        assertEquals("Namdev", response.getUser().getLastName());
+        assertTrue(response.getUser().isActive());
+        verify(usersRepository, times(1)).findByEmail(normalizedEmail);
+        verify(passwordEncoder, times(1)).matches("Vyakhya@123", "$2a$10$hashedPassword");
+        verify(tokenService, times(1)).generateJWTToken(existingUser, expirationMinutes);
+        verify(userMapper, times(1))
+                .toAuthenticateUserResponseDto(existingUser, mockToken, expirationMinutes);
+    }
+
+    @Test
+    void authenticateUser_UserNotFound_ThrowsUnauthorized() {
+        String normalizedEmail = "vyakhya.namdev@example.com";
+        when(usersRepository.findByEmail(normalizedEmail)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userService.authenticateUser(authRequestDto));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertEquals(StringConstants.INVALID_CREDENTIALS, ex.getReason());
+        verify(passwordEncoder, never()).matches(anyString(), anyString());
+        verify(tokenService, never()).generateJWTToken(any(), anyLong());
+        verify(userMapper, never()).toAuthenticateUserResponseDto(any(), anyString(), anyLong());
+    }
+
+    @Test
+    void authenticateUser_InvalidPassword_ThrowsUnauthorized() {
+        String normalizedEmail = "vyakhya.namdev@example.com";
+        when(usersRepository.findByEmail(normalizedEmail)).thenReturn(Optional.of(existingUser));
+        when(passwordEncoder.matches("Vyakhya@123", "$2a$10$hashedPassword")).thenReturn(false);
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userService.authenticateUser(authRequestDto));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertEquals(StringConstants.INVALID_CREDENTIALS, ex.getReason());
+        verify(tokenService, never()).generateJWTToken(any(), anyLong());
+        verify(userMapper, never()).toAuthenticateUserResponseDto(any(), anyString(), anyLong());
     }
 }
