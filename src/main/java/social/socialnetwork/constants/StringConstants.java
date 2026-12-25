@@ -52,6 +52,8 @@ public final class StringConstants {
     public static final String LAST_MODIFIED="last_modified";
     public static final String USER_DETAILS="user_details";
     public static final String EMAIL="email";
+    public static final String EXPIRY_TIME="expiry_time";
+    public static final String ACTIVE="active";
 
     // Error Strings
     public static  final String DUPLICATE_EMAIL="User email already exists!";
@@ -62,5 +64,5 @@ public final class StringConstants {
     public static  final String RESOURCE_NOT_FOUND="Resource not found: ";
     public static  final String UNEXPECTED_ERROR="An unexpected error occurred!";
     public static  final String DUPLICATE_ENTRY_FOUND="Duplicate entry found!";
-
+    public static  final String INVALID_CREDENTIALS="Invalid Credentials Provided!";
 }

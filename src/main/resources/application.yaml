@@ -12,5 +12,10 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-minutes: ${EXPIRATION_TIME}
+
 server:
   port: 8080
