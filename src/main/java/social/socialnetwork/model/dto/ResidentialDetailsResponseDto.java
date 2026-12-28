@@ -10,8 +10,6 @@ public class ResidentialDetailsResponseDto {
     private String city;
     private String state;
     private String country;
-
     private String contactNo1;
-
     private String contactNo2;
 }

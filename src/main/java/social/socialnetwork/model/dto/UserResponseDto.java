@@ -9,11 +9,8 @@ import java.time.Instant;
 @Builder
 public class UserResponseDto {
     private Long userId;
-
     private String email;
     private Boolean active;
-
     private Instant lastModified;
-
     private UserDetailsResponseDto userDetails;
 }

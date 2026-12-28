@@ -2,6 +2,7 @@ package social.socialnetwork.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,6 +15,7 @@ import social.socialnetwork.repository.OfficialDetailsRepository;
 import social.socialnetwork.repository.ResidentialDetailsRepository;
 import social.socialnetwork.repository.UsersRepository;
 
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -22,9 +24,12 @@ public class UserService {
     private final ResidentialDetailsRepository residentialDetailsRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
+    private final TokenService tokenService;
+    @Value("${jwt.expiration-minutes}")
+    private long expirationMinutes;
 
     @Transactional
-    public UserResponseDto createUser(UserRequestDto request) {
+    public UserResponseDto createUser(UserRequestDto request){
         String email = request.getEmail().trim().toLowerCase();
         String employeeCode = request.getUserDetails().getOfficialDetails().getEmployeeCode().trim();
         String companyEmail = request.getUserDetails().getOfficialDetails().getCompanyEmail().trim().toLowerCase();
@@ -50,6 +55,23 @@ public class UserService {
         } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, duplicateFeildException(ex));
         }
+    }
+
+    public AuthenticateUserResponseDto authenticateUser(AuthenticateUserRequestDto request){
+        String email = request.getEmail().trim().toLowerCase();
+        Users user = usersRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Invalid Credentials Provided!"
+                ));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Invalid Credentials Provided!"
+            );
+        }
+
+        String token = tokenService.generateJWTToken(user, expirationMinutes);
+        return userMapper.toAuthenticateUserResponseDto(user, token, expirationMinutes);
     }
 
     private String duplicateFeildException(DataIntegrityViolationException ex){

@@ -9,15 +9,10 @@ import social.socialnetwork.model.enums.MaritalStatus;
 @Builder
 public class UserDetailsResponseDto {
     private String firstName;
-
     private String lastName;
-
     private Integer age;
     private Gender gender;
-
     private MaritalStatus maritalStatus;
-
     private ResidentialDetailsResponseDto residentialDetails;
-
     private OfficialDetailsResponseDto officialDetails;
 }
