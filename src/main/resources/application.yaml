@@ -2,8 +2,6 @@
 spring:
   application:
     name: socialnetwork
-  profiles:
-    active: dev
   config:
     import: optional:file:.env[.properties]
   jpa:
