@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
-import social.socialnetwork.constants.StringConstants;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -25,7 +24,7 @@ public class GlobalExceptionHandler {
 
         ApiError body = new ApiError(
                 HttpStatus.BAD_REQUEST.value(),
-                StringConstants.VALIDATION_FAILED,
+                "Validation failed!",
                 errors
         );
         return ResponseEntity.badRequest().body(body);
@@ -35,7 +34,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleBadJson(HttpMessageNotReadableException ex) {
         ApiError body = new ApiError(
                 HttpStatus.BAD_REQUEST.value(),
-                StringConstants.BAD_REQUEST
+                "Invalid JSON provided!"
         );
         return ResponseEntity.badRequest().body(body);
     }
@@ -44,7 +43,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleNotFound(NoResourceFoundException ex) {
         ApiError body = new ApiError(
                 HttpStatus.NOT_FOUND.value(),
-                StringConstants.RESOURCE_NOT_FOUND + ex.getResourcePath()
+                "Resource not found: " + ex.getResourcePath()
         );
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
@@ -62,7 +61,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleGeneric(Exception ex) {
         ApiError body = new ApiError(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                StringConstants.UNEXPECTED_ERROR
+                "An unexpected error occurred!"
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }

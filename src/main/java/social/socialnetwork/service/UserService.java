@@ -7,17 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import social.socialnetwork.constants.StringConstants;
 import social.socialnetwork.mapper.UserMapper;
 import social.socialnetwork.model.dto.*;
-import social.socialnetwork.model.entity.OfficialDetails;
-import social.socialnetwork.model.entity.ResidentialDetails;
 import social.socialnetwork.model.entity.Users;
 import social.socialnetwork.repository.OfficialDetailsRepository;
 import social.socialnetwork.repository.ResidentialDetailsRepository;
 import social.socialnetwork.repository.UsersRepository;
-
-import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -36,13 +31,13 @@ public class UserService {
 
         // Duplicate checks
         if (usersRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.DUPLICATE_EMAIL);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "User email already exists!");
         }
         if (officialDetailsRepository.existsByCompanyEmail(companyEmail)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.COMPANY_DUPLICATE_EMAIL);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Company email already exists!");
         }
         if (officialDetailsRepository.existsByEmployeeCode(employeeCode)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, StringConstants.DUPLICATE_EMPLOYEE_CODE);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Employee code already exists!");
         }
 
         try {
@@ -62,16 +57,16 @@ public class UserService {
 
         if (message != null) {
             message = message.toLowerCase();
-            if (message.contains(StringConstants.COMPANY_CONTACT_EMAIL)) {
-                return StringConstants.COMPANY_DUPLICATE_EMAIL;
+            if (message.contains("company_contact_email")) {
+                return "Company email already exists!";
             }
-            if (message.contains(StringConstants.EMPLOYEE_CODE)) {
-                return StringConstants.DUPLICATE_EMPLOYEE_CODE;
+            if (message.contains("employee_code")) {
+                return "Employee code already exists!";
             }
-            if (message.contains(StringConstants.EMAIL)) {
-                return StringConstants.DUPLICATE_EMAIL;
+            if (message.contains("email")) {
+                return "User email already exists!";
             }
         }
-        return StringConstants.DUPLICATE_ENTRY_FOUND;
+        return "Duplicate entry found!";
     }
 }

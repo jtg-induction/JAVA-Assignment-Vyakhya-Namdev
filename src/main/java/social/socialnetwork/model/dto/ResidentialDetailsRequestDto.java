@@ -1,44 +1,37 @@
 package social.socialnetwork.model.dto;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
-import social.socialnetwork.constants.Constants;
 import social.socialnetwork.constants.RegexConstants;
-import social.socialnetwork.constants.StringConstants;
 
 @Data
 public class ResidentialDetailsRequestDto {
-    @NotBlank(message = StringConstants.ADDRESS_REQUIRED)
+    @NotBlank(message = "Address Required!")
     private String address;
 
-    @NotBlank(message = StringConstants.CITY_REQUIRED)
-    @Size(min = Constants.MIN_LENGTH, max = Constants.MAX_LENGTH, message = StringConstants.VALID_CITY_REQUIRED)
+    @NotBlank(message = "City is required!")
+    @Size(min = 2, max = 100, message = "Provide Valid state!")
     private String city;
 
-    @NotBlank(message = StringConstants.STATE_REQUIRED)
-    @Size(min = Constants.MIN_LENGTH, max = Constants.MAX_LENGTH, message = StringConstants.VALID_STATE_REQUIRED)
+    @NotBlank(message = "State is required!")
+    @Size(min = 2, max = 100, message = "Provide valid state!")
     private String state;
 
-    @NotBlank(message = StringConstants.COUNTRY_REQUIRED)
-    @Size(min = Constants.MIN_LENGTH, max = Constants.MAX_LENGTH, message = StringConstants.VALID_COUNTRY_REQUIRED)
+    @NotBlank(message = "Country is required!")
+    @Size(min = 2, max = 100, message = "Provide valid country!")
     private String country;
 
-    @NotBlank(message = StringConstants.AT_LEAST_ONE_CONTACT_NUMBER_REQUIRED)
+    @NotBlank(message = "At least 1 Contact Number Required!")
     @Pattern(
             regexp = RegexConstants.CONTACT_NUMBER_REGEX,
-            message = StringConstants.INVALID_CONTACT_NUMBER
+            message = "Invalid Contact Number!"
     )
-    @JsonProperty(StringConstants.CONTACT_NO_1)
     private String contactNumber1;
 
     @Pattern(
             regexp = RegexConstants.CONTACT_NUMBER_REGEX,
-            message = StringConstants.INVALID_CONTACT_NUMBER
+            message = "Invalid Contact Number!"
     )
-    @JsonProperty(StringConstants.CONTACT_NO_2)
     private String contactNumber2;
 }

@@ -5,9 +5,7 @@ import jakarta.validation.ConstraintValidatorContext;
 import java.util.ArrayList;
 import java.util.List;
 
-import social.socialnetwork.constants.Constants;
 import social.socialnetwork.constants.RegexConstants;
-import social.socialnetwork.constants.StringConstants;
 
 public class PasswordValidator implements ConstraintValidator<ValidPassword, String> {
 
@@ -18,23 +16,23 @@ public class PasswordValidator implements ConstraintValidator<ValidPassword, Str
         }
 
         List<String> errors = new ArrayList<>();
-        if (password.length() < Constants.PASSWORD_MIN_LENGTH) {
-            errors.add(StringConstants.PASSWORD_SIZE);
+        if (password.length() < 8) {
+            errors.add("Password must be at least 8 characters long");
         }
         if (!password.matches(RegexConstants.PASSWORD_UPPERCASE_REGEX)) {
-            errors.add(StringConstants.PASSWORD_UPPERCASE);
+            errors.add("Password must contain at least one uppercase letter");
         }
         if (!password.matches(RegexConstants.PASSWORD_LOWERCASE_REGEX)) {
-            errors.add(StringConstants.PASSWORD_LOWERCASE);
+            errors.add("Password must contain at least one lowercase letter");
         }
         if (!password.matches(RegexConstants.PASSWORD_DIGIT_REGEX)) {
-            errors.add(StringConstants.PASSWORD_DIGIT);
+            errors.add("Password must contain at least one digit");
         }
         if (!password.matches(RegexConstants.PASSWORD_SPECIAL_CHAR_REGEX)) {
-            errors.add(StringConstants.PASSWORD_SPECIAL_CHAR);
+            errors.add("Password must contain at least one special character");
         }
         if (password.matches(RegexConstants.PASSWORD_WHITESPACE_REGEX)) {
-            errors.add(StringConstants.PASSWORD_NO_SPACES);
+            errors.add("Password must not contain spaces");
         }
 
         if (errors.isEmpty()) {
