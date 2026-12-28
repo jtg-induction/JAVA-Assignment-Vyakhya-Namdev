@@ -10,31 +10,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
-import social.socialnetwork.model.entity.Users;
-import social.socialnetwork.model.enums.Gender;
-import social.socialnetwork.model.enums.MaritalStatus;
 import social.socialnetwork.repository.UsersRepository;
 import tools.jackson.databind.ObjectMapper;
 
 class UserAuthIntegrationTest extends BaseIntegrationTest {
     @Autowired private ObjectMapper objectMapper;
-    @Autowired private UsersRepository usersRepository;
-    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private DataSeederTest dataSeederTest;
     private final String rawPassword = "Password@123";
     private final String userEmail = "vyakhya.namdev@example.com";
 
     @BeforeEach
     void setUp() {
-        Users user = new Users();
-        user.setEmail(userEmail);
-        user.setPassword(passwordEncoder.encode(rawPassword));
-        user.setIsActive(true);
-        user.setFirstName("Vyakhya");
-        user.setLastName("Namdev");
-        user.setAge(24);
-        user.setGender(Gender.FEMALE);
-        user.setMaritalStatus(MaritalStatus.SINGLE);
-        usersRepository.saveAndFlush(user);
+        dataSeederTest.seedUser(userEmail, rawPassword);
     }
 
     @Test

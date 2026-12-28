@@ -12,6 +12,8 @@ import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
 import social.socialnetwork.model.dto.AuthenticateUserResponseDto;
 import social.socialnetwork.model.dto.UserRequestDto;
 import social.socialnetwork.model.dto.UserResponseDto;
+import social.socialnetwork.model.dto.PasswordUpdateResponseDto;
+import social.socialnetwork.model.dto.PasswordUpdateRequestDto;
 import social.socialnetwork.service.UserService;
 
 @RestController
@@ -29,6 +31,12 @@ public class UserController {
     @PostMapping("/user/login")
     public ResponseEntity<AuthenticateUserResponseDto> authenticateUser(@Valid @RequestBody AuthenticateUserRequestDto request){
         AuthenticateUserResponseDto response = userService.authenticateUser(request);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PostMapping("/user/update-password")
+    public ResponseEntity<PasswordUpdateResponseDto> updatePassword(@Valid @RequestBody PasswordUpdateRequestDto request){
+        PasswordUpdateResponseDto response = userService.updatePassword(request);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

@@ -74,6 +74,42 @@ public class UserService {
         return userMapper.toAuthenticateUserResponseDto(user, token, expirationMinutes);
     }
 
+    @Transactional
+    public PasswordUpdateResponseDto updatePassword(PasswordUpdateRequestDto request) {
+        String email = request.getEmail().trim().toLowerCase();
+        Users user = usersRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, StringConstants.INVALID_CREDENTIALS
+                ));
+
+        if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, StringConstants.INVALID_PASSWORD_PROVIDED
+            );
+        }
+
+        String newPassword = request.getNewPassword();
+        String confirmNewPassword = request.getConfirmNewPassword();
+        if (!newPassword.equals(confirmNewPassword)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, StringConstants.PASSWORD_MISMATCH
+            );
+        }
+
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, StringConstants.OLD_PASSWORD_MATCHES
+            );
+        }
+
+        String hashedNewPassword = passwordEncoder.encode(newPassword);
+        user.setPassword(hashedNewPassword);
+        usersRepository.save(user);
+        PasswordUpdateResponseDto response = new PasswordUpdateResponseDto();
+        response.setMessage(StringConstants.PASSWORD_UPDATED);
+        return response;
+    }
+
     private String duplicateFeildException(DataIntegrityViolationException ex){
         String message = ex.getMostSpecificCause().getMessage();
 

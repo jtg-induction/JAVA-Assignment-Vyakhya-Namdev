@@ -18,6 +18,8 @@ import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
 import social.socialnetwork.model.dto.AuthenticateUserResponseDto;
 import social.socialnetwork.model.dto.AuthenticationUserDetailsResponseDto;
 import social.socialnetwork.model.dto.OfficialDetailsRequestDto;
+import social.socialnetwork.model.dto.PasswordUpdateRequestDto;
+import social.socialnetwork.model.dto.PasswordUpdateResponseDto;
 import social.socialnetwork.model.dto.ResidentialDetailsRequestDto;
 import social.socialnetwork.model.dto.TokenReponseDto;
 import social.socialnetwork.model.dto.UserDetailsRequestDto;
@@ -35,6 +37,8 @@ class UserControllerTest {
     private UserResponseDto responseDto;
     private AuthenticateUserRequestDto authRequestDto;
     private AuthenticateUserResponseDto authResponseDto;
+    private PasswordUpdateRequestDto passwordUpdateRequestDto;
+    private PasswordUpdateResponseDto passwordUpdateResponseDto;
 
     @BeforeEach
     void setUp() {
@@ -182,5 +186,80 @@ class UserControllerTest {
         assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
         assertEquals("Invalid Credentials Provided!", ex.getReason());
         verify(userService, times(1)).authenticateUser(authRequestDto);
+    }
+
+    @Test
+    void updatePassword_ValidRequest_ReturnsOkResponse() {
+        when(userService.updatePassword(any(PasswordUpdateRequestDto.class)))
+                .thenReturn(passwordUpdateResponseDto);
+
+        ResponseEntity<PasswordUpdateResponseDto> response =
+                userController.updatePassword(passwordUpdateRequestDto);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(StringConstants.PASSWORD_UPDATED, response.getBody().getMessage());
+        verify(userService, times(1)).updatePassword(passwordUpdateRequestDto);
+    }
+
+    @Test
+    void updatePassword_InvalidCredentials_ThrowsUnauthorizedException() {
+        when(userService.updatePassword(any(PasswordUpdateRequestDto.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, StringConstants.INVALID_CREDENTIALS));
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userController.updatePassword(passwordUpdateRequestDto));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertEquals(StringConstants.INVALID_CREDENTIALS, ex.getReason());
+        verify(userService, times(1)).updatePassword(passwordUpdateRequestDto);
+    }
+
+    @Test
+    void updatePassword_InvalidOldPassword_ThrowsUnauthorizedException() {
+        when(userService.updatePassword(any(PasswordUpdateRequestDto.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, StringConstants.INVALID_PASSWORD_PROVIDED));
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userController.updatePassword(passwordUpdateRequestDto));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertEquals(StringConstants.INVALID_PASSWORD_PROVIDED, ex.getReason());
+        verify(userService, times(1)).updatePassword(passwordUpdateRequestDto);
+    }
+
+    @Test
+    void updatePassword_PasswordMismatch_ThrowsBadRequestException() {
+        when(userService.updatePassword(any(PasswordUpdateRequestDto.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, StringConstants.PASSWORD_MISMATCH));
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userController.updatePassword(passwordUpdateRequestDto));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        assertEquals(StringConstants.PASSWORD_MISMATCH, ex.getReason());
+        verify(userService, times(1)).updatePassword(passwordUpdateRequestDto);
+    }
+
+    @Test
+    void updatePassword_SameAsOldPassword_ThrowsBadRequestException() {
+        when(userService.updatePassword(any(PasswordUpdateRequestDto.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, StringConstants.OLD_PASSWORD_MATCHES));
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userController.updatePassword(passwordUpdateRequestDto));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        assertEquals(StringConstants.OLD_PASSWORD_MATCHES, ex.getReason());
+        verify(userService, times(1)).updatePassword(passwordUpdateRequestDto);
     }
 }
