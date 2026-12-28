@@ -1,6 +1,7 @@
 package social.socialnetwork.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -27,6 +28,7 @@ import social.socialnetwork.exception.ApiError;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+@Slf4j
 @Configuration
 public class SecurityConfig {
     private final ObjectMapper objectMapper;
@@ -39,17 +41,20 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
+        log.debug("Configuring Bcrypt Password Encode");
         return new BCryptPasswordEncoder();
     }
 
     @Bean
     public JwtEncoder jwtEncoder() {
+        log.debug("Configuring JWT encoder");
         SecretKey key = new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         return new NimbusJwtEncoder(new ImmutableSecret<>(key));
     }
 
     @Bean
     public JwtDecoder jwtDecoder() {
+        log.debug("Configuring JWT decoder");
         SecretKey key = new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         return NimbusJwtDecoder.withSecretKey(key)
                 .macAlgorithm(MacAlgorithm.HS256)
@@ -58,24 +63,28 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        log.info("Configuring Spring Security filter chain");
         http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(ApiConstants.CREATE_USER_API, ApiConstants.AUTH_API, ApiConstants.ERROR_API).permitAll()
+                        .requestMatchers(ApiConstants.CREATE_USER_API, ApiConstants.AUTH_API).permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) ->
-                                writeError(response, HttpStatus.UNAUTHORIZED, authException.getMessage())
-                        )
-                        .accessDeniedHandler((request, response, accessDeniedException) ->
-                                writeError(response, HttpStatus.FORBIDDEN, accessDeniedException.getMessage())
-                        )
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            log.warn("Authentication failed for endpoint: {}", request.getRequestURI());
+                            writeError(response, HttpStatus.UNAUTHORIZED, authException.getMessage());
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            log.warn("Access denied for endpoint: {}", request.getRequestURI());
+                            writeError(response, HttpStatus.FORBIDDEN, accessDeniedException.getMessage());
+                        })
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         return http.build();
     }
 
     private void writeError(HttpServletResponse response, HttpStatus status, String message) throws IOException {
+        log.debug("Writing security error response with status: {}", status.value());
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         ApiError error = new ApiError(status.value(), message != null ? message : status.getReasonPhrase());
