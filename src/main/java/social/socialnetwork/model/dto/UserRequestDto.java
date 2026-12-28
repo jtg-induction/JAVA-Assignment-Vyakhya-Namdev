@@ -17,7 +17,6 @@ public class UserRequestDto {
     @Size(min = 8, message = "Password must be at least 8 characters long")
     @ValidPassword
     private String password;
-
     private Boolean active = true;
 
     @Valid

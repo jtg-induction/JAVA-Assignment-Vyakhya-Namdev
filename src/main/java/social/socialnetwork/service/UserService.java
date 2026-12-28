@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import social.socialnetwork.constants.StringConstants;
 import social.socialnetwork.mapper.UserMapper;
 import social.socialnetwork.model.dto.*;
 import social.socialnetwork.model.entity.Users;
@@ -62,12 +61,12 @@ public class UserService {
         String email = request.getEmail().trim().toLowerCase();
         Users user = usersRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, StringConstants.INVALID_CREDENTIALS
+                        HttpStatus.UNAUTHORIZED, "Invalid Credentials Provided!"
                 ));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, StringConstants.INVALID_CREDENTIALS
+                    HttpStatus.UNAUTHORIZED, "Invalid Credentials Provided!"
             );
         }
 
@@ -83,13 +82,13 @@ public class UserService {
             if (message.contains("company_contact_email")) {
                 return "Company email already exists!";
             }
-            if (message.contains(StringConstants.EMPLOYEE_CODE)) {
-                return StringConstants.DUPLICATE_EMPLOYEE_CODE;
+            if (message.contains("employee_code")) {
+                return "Employee code already exists!";
             }
-            if (message.contains(StringConstants.EMAIL)) {
-                return StringConstants.DUPLICATE_EMAIL;
+            if (message.contains("email")) {
+                return "User email already exists!";
             }
         }
-        return StringConstants.DUPLICATE_ENTRY_FOUND;
+        return "Duplicate entry found!";
     }
 }

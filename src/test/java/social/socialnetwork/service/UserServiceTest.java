@@ -17,7 +17,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
-import social.socialnetwork.constants.StringConstants;
 import social.socialnetwork.mapper.UserMapper;
 import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
 import social.socialnetwork.model.dto.AuthenticateUserResponseDto;
@@ -257,7 +256,7 @@ class UserServiceTest {
                         () -> userService.authenticateUser(authRequestDto));
 
         assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
-        assertEquals(StringConstants.INVALID_CREDENTIALS, ex.getReason());
+        assertEquals("Invalid Credentials Provided!", ex.getReason());
         verify(passwordEncoder, never()).matches(anyString(), anyString());
         verify(tokenService, never()).generateJWTToken(any(), anyLong());
         verify(userMapper, never()).toAuthenticateUserResponseDto(any(), anyString(), anyLong());
@@ -274,7 +273,7 @@ class UserServiceTest {
                         () -> userService.authenticateUser(authRequestDto));
 
         assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
-        assertEquals(StringConstants.INVALID_CREDENTIALS, ex.getReason());
+        assertEquals("Invalid Credentials Provided!", ex.getReason());
         verify(tokenService, never()).generateJWTToken(any(), anyLong());
         verify(userMapper, never()).toAuthenticateUserResponseDto(any(), anyString(), anyLong());
     }

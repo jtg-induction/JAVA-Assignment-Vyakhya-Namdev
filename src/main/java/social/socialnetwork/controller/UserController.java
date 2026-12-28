@@ -26,7 +26,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PostMapping("/user/auth")
+    @PostMapping("/user/login")
     public ResponseEntity<AuthenticateUserResponseDto> authenticateUser(@Valid @RequestBody AuthenticateUserRequestDto request){
         AuthenticateUserResponseDto response = userService.authenticateUser(request);
         return ResponseEntity.status(HttpStatus.OK).body(response);

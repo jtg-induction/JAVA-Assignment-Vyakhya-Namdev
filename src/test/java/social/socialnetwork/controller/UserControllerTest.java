@@ -14,7 +14,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.server.ResponseStatusException;
-import social.socialnetwork.constants.StringConstants;
 import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
 import social.socialnetwork.model.dto.AuthenticateUserResponseDto;
 import social.socialnetwork.model.dto.AuthenticationUserDetailsResponseDto;
@@ -174,14 +173,14 @@ class UserControllerTest {
     void authenticateUser_InvalidCredentials_ThrowsUnauthorizedException() {
         when(userService.authenticateUser(any(AuthenticateUserRequestDto.class)))
                 .thenThrow(new ResponseStatusException(
-                                HttpStatus.UNAUTHORIZED, StringConstants.INVALID_CREDENTIALS));
+                                HttpStatus.UNAUTHORIZED, "Invalid Credentials Provided!"));
 
         ResponseStatusException ex =
                 assertThrows(ResponseStatusException.class,
                         () -> userController.authenticateUser(authRequestDto));
 
         assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
-        assertEquals(StringConstants.INVALID_CREDENTIALS, ex.getReason());
+        assertEquals("Invalid Credentials Provided!", ex.getReason());
         verify(userService, times(1)).authenticateUser(authRequestDto);
     }
 }

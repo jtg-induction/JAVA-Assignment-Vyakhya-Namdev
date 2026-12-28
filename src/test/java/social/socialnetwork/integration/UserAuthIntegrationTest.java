@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import social.socialnetwork.constants.StringConstants;
 import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
 import social.socialnetwork.model.entity.Users;
 import social.socialnetwork.model.enums.Gender;
@@ -45,18 +44,18 @@ class UserAuthIntegrationTest extends BaseIntegrationTest {
         requestDto.setPassword(rawPassword);
 
         mockMvc.perform(
-                        post("/api/user/auth")
+                        post("/api/user/login")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(requestDto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token.key").isNotEmpty())
-                .andExpect(jsonPath("$.token." + StringConstants.EXPIRY_TIME).isNumber())
-                .andExpect(jsonPath("$.user." + StringConstants.USER_ID).isNumber())
+                .andExpect(jsonPath("$.token." + "expiry_time").isNumber())
+                .andExpect(jsonPath("$.user." + "user_id").isNumber())
                 .andExpect(jsonPath("$.user.active").value(true))
                 .andExpect(jsonPath("$.user.email").value(userEmail))
-                .andExpect(jsonPath("$.user." + StringConstants.FIRST_NAME).value("Vyakhya"))
-                .andExpect(jsonPath("$.user." + StringConstants.LAST_NAME).value("Namdev"))
-                .andExpect(jsonPath("$.user." + StringConstants.LAST_MODIFIED).exists());
+                .andExpect(jsonPath("$.user." + "first_name").value("Vyakhya"))
+                .andExpect(jsonPath("$.user." + "last_name").value("Namdev"))
+                .andExpect(jsonPath("$.user." + "last_modified").exists());
     }
 
     @Test
@@ -89,7 +88,7 @@ class UserAuthIntegrationTest extends BaseIntegrationTest {
         requestDto.setEmail("");
         requestDto.setPassword("");
 
-        mockMvc.perform(post("/api/user/auth")
+        mockMvc.perform(post("/api/user/login")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(requestDto)))
                 .andExpect(status().isBadRequest());
