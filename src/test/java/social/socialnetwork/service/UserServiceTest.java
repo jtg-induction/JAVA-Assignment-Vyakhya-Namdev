@@ -99,6 +99,26 @@ class UserServiceTest {
         passwordUpdateRequestDto.setNewPassword("NewVyakhya@123");
         passwordUpdateRequestDto.setConfirmNewPassword("NewVyakhya@123");
 
+        ResidentialDetails existingRes = new ResidentialDetails();
+        existingRes.setId(1L);
+        existingRes.setAddress("Old Address");
+        existingRes.setCity("Old City");
+        existingRes.setState("Old State");
+        existingRes.setCountry("India");
+        existingRes.setContactNumber1("+919000000001");
+        existingRes.setContactNumber2("+919000000002");
+
+        OfficialDetails existingOff = new OfficialDetails();
+        existingOff.setId(1L);
+        existingOff.setEmployeeCode("EMP000");
+        existingOff.setAddress("Old Office");
+        existingOff.setCity("Old City");
+        existingOff.setState("Old State");
+        existingOff.setCountry("India");
+        existingOff.setContactNumber("+911100000000");
+        existingOff.setCompanyEmail("old.official@abc.com");
+        existingOff.setCompanyName("Old ABC");
+
         existingUser = new Users();
         existingUser.setId(1L);
         existingUser.setEmail("vyakhya.namdev@example.com");
@@ -106,6 +126,11 @@ class UserServiceTest {
         existingUser.setIsActive(true);
         existingUser.setFirstName("Vyakhya");
         existingUser.setLastName("Namdev");
+        existingUser.setAge(23);
+        existingUser.setGender(Gender.FEMALE);
+        existingUser.setMaritalStatus(MaritalStatus.SINGLE);
+        existingUser.setResidentialDetails(existingRes);
+        existingUser.setOfficialDetails(existingOff);
         existingUser.setUpdatedAt(Instant.now());
     }
 
@@ -371,6 +396,156 @@ class UserServiceTest {
 
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
         assertEquals("New password must be different from the old password!", ex.getReason());
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(usersRepository, never()).save(any(Users.class));
+    }
+
+    @Test
+    void updateUser_FullUpdate_Success() {
+        requestDto.setEmail("updated.email@example.com");
+        requestDto.setActive(false);
+
+        UserResponseDto expectedResponse =
+                UserResponseDto.builder()
+                        .userId(1L)
+                        .email("updated.email@example.com")
+                        .active(false)
+                        .build();
+
+        when(usersRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(usersRepository.existsByEmail("updated.email@example.com")).thenReturn(false);
+        when(passwordEncoder.encode("Vyakhya@123")).thenReturn("$2a$10$newHashedPassword");
+        when(usersRepository.save(existingUser)).thenReturn(existingUser);
+        when(userMapper.toUserResponseDto(
+                existingUser,
+                existingUser.getResidentialDetails(),
+                existingUser.getOfficialDetails()))
+                .thenReturn(expectedResponse);
+
+        UserResponseDto response = userService.updateUser(1L, requestDto);
+
+        assertNotNull(response);
+        assertEquals(1L, response.getUserId());
+        assertEquals("updated.email@example.com", existingUser.getEmail());
+        assertEquals("$2a$10$newHashedPassword", existingUser.getPassword());
+        assertFalse(existingUser.getIsActive());
+        assertEquals("Vyakhya", existingUser.getFirstName());
+        assertEquals(24, existingUser.getAge());
+        assertEquals("123 Sector 14", existingUser.getResidentialDetails().getAddress());
+        assertEquals("Gurugram", existingUser.getResidentialDetails().getCity());
+        assertEquals("EMP001", existingUser.getOfficialDetails().getEmployeeCode());
+        assertEquals("vyakhya.official@abc.com", existingUser.getOfficialDetails().getCompanyEmail());
+        verify(usersRepository, times(1)).findById(1L);
+        verify(usersRepository, times(1)).existsByEmail("updated.email@example.com");
+        verify(passwordEncoder, times(1)).encode("Vyakhya@123");
+        verify(usersRepository, times(1)).save(existingUser);
+        verify(userMapper, times(1))
+                .toUserResponseDto(
+                        existingUser,
+                        existingUser.getResidentialDetails(),
+                        existingUser.getOfficialDetails());
+    }
+
+    @Test
+    void updateUser_PartialUpdate_OnlyUpdatesProvidedFields() {
+        ResidentialDetailsRequestDto resUpdate = new ResidentialDetailsRequestDto();
+        resUpdate.setCity("Pune");
+
+        UserDetailsRequestDto detailsUpdate = new UserDetailsRequestDto();
+        detailsUpdate.setAge(28);
+        detailsUpdate.setResidentialDetails(resUpdate);
+
+        UserRequestDto partialRequest = new UserRequestDto();
+        partialRequest.setActive(null);
+        partialRequest.setUserDetails(detailsUpdate);
+
+        UserResponseDto expectedResponse =
+                UserResponseDto.builder()
+                        .userId(1L)
+                        .email("vyakhya.namdev@example.com")
+                        .active(true)
+                        .build();
+
+        when(usersRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(usersRepository.save(existingUser)).thenReturn(existingUser);
+        when(userMapper.toUserResponseDto(
+                existingUser,
+                existingUser.getResidentialDetails(),
+                existingUser.getOfficialDetails()))
+                .thenReturn(expectedResponse);
+
+        UserResponseDto response = userService.updateUser(1L, partialRequest);
+
+        assertNotNull(response);
+        assertEquals(28, existingUser.getAge());
+        assertEquals("Pune", existingUser.getResidentialDetails().getCity());
+        // Existing fields remain unchanged
+        assertEquals("vyakhya.namdev@example.com", existingUser.getEmail());
+        assertEquals("$2a$10$hashedPassword", existingUser.getPassword());
+        assertTrue(existingUser.getIsActive());
+        assertEquals("Old Address", existingUser.getResidentialDetails().getAddress());
+        assertEquals("EMP000", existingUser.getOfficialDetails().getEmployeeCode());
+        verify(usersRepository, never()).existsByEmail(anyString());
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(usersRepository, times(1)).save(existingUser);
+    }
+
+    @Test
+    void updateUser_SameEmail_SkipsDuplicateCheck() {
+        UserRequestDto sameEmailRequest = new UserRequestDto();
+        sameEmailRequest.setEmail("vyakhya.namdev@example.com");
+        sameEmailRequest.setActive(null);
+
+        UserResponseDto expectedResponse =
+                UserResponseDto.builder()
+                        .userId(1L)
+                        .email("vyakhya.namdev@example.com")
+                        .active(true)
+                        .build();
+
+        when(usersRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(usersRepository.save(existingUser)).thenReturn(existingUser);
+        when(userMapper.toUserResponseDto(
+                existingUser,
+                existingUser.getResidentialDetails(),
+                existingUser.getOfficialDetails()))
+                .thenReturn(expectedResponse);
+
+        UserResponseDto response = userService.updateUser(1L, sameEmailRequest);
+
+        assertNotNull(response);
+        assertEquals("vyakhya.namdev@example.com", existingUser.getEmail());
+        verify(usersRepository, never()).existsByEmail(anyString());
+        verify(usersRepository, times(1)).save(existingUser);
+    }
+
+    @Test
+    void updateUser_UserNotFound_ThrowsNotFound() {
+        when(usersRepository.findById(99L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userService.updateUser(99L, requestDto));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("User not found with id: 99", ex.getReason());
+        verify(usersRepository, never()).existsByEmail(anyString());
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(usersRepository, never()).save(any(Users.class));
+    }
+
+    @Test
+    void updateUser_DuplicateEmail_ThrowsConflict() {
+        requestDto.setEmail("duplicate@example.com");
+        when(usersRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(usersRepository.existsByEmail("duplicate@example.com")).thenReturn(true);
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userService.updateUser(1L, requestDto));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals("Email is already in use!", ex.getReason());
         verify(passwordEncoder, never()).encode(anyString());
         verify(usersRepository, never()).save(any(Users.class));
     }

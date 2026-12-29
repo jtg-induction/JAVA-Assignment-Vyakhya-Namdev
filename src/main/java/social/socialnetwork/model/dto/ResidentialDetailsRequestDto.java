@@ -4,33 +4,37 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import social.socialnetwork.constants.RegexConstants;
+import social.socialnetwork.validation.groups.OnCreate;
+import social.socialnetwork.validation.groups.OnUpdate;
 
 @Data
 public class ResidentialDetailsRequestDto {
-    @NotBlank(message = "Address Required!")
+    @NotBlank(groups = OnCreate.class, message = "Address Required!")
     private String address;
 
-    @NotBlank(message = "City is required!")
-    @Size(min = 2, max = 100, message = "Provide Valid state!")
+    @NotBlank(groups = OnCreate.class, message = "City is required!")
+    @Size(min = 2, max = 100, groups = {OnCreate.class, OnUpdate.class}, message = "Provide valid city!")
     private String city;
 
-    @NotBlank(message = "State is required!")
-    @Size(min = 2, max = 100, message = "Provide valid state!")
+    @NotBlank(groups = OnCreate.class, message = "State is required!")
+    @Size(min = 2, max = 100, groups = {OnCreate.class, OnUpdate.class}, message = "Provide valid state!")
     private String state;
 
-    @NotBlank(message = "Country is required!")
-    @Size(min = 2, max = 100, message = "Provide valid country!")
+    @NotBlank(groups = OnCreate.class, message = "Country is required!")
+    @Size(min = 2, max = 100, groups = {OnCreate.class, OnUpdate.class}, message = "Provide valid country!")
     private String country;
 
-    @NotBlank(message = "At least 1 Contact Number Required!")
+    @NotBlank(groups = OnCreate.class, message = "At least 1 Contact Number Required!")
     @Pattern(
             regexp = RegexConstants.CONTACT_NUMBER_REGEX,
+            groups = {OnCreate.class, OnUpdate.class},
             message = "Invalid Contact Number!"
     )
     private String contactNumber1;
 
     @Pattern(
             regexp = RegexConstants.CONTACT_NUMBER_REGEX,
+            groups = {OnCreate.class, OnUpdate.class},
             message = "Invalid Contact Number!"
     )
     private String contactNumber2;

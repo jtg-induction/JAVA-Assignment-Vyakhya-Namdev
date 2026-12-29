@@ -6,20 +6,22 @@ import jakarta.validation.constraints.Size;
 import jakarta.validation.Valid;
 import lombok.Data;
 import social.socialnetwork.validation.ValidPassword;
+import social.socialnetwork.validation.groups.OnCreate;
+import social.socialnetwork.validation.groups.OnUpdate;
 
 @Data
 public class UserRequestDto {
-    @NotBlank(message = "Email is required!")
-    @Email(message = "Invalid Email Format!")
+    @NotBlank(groups = OnCreate.class, message = "Email is required!")
+    @Email(groups = {OnCreate.class, OnUpdate.class}, message = "Invalid Email Format!")
     private String email;
 
-    @NotBlank(message = "Password is required!")
-    @Size(min = 8, message = "Password must be at least 8 characters long")
-    @ValidPassword
+    @NotBlank(groups = OnCreate.class, message = "Password is required!")
+    @Size(min = 8, groups = {OnCreate.class, OnUpdate.class}, message = "Password must be at least 8 characters long")
+    @ValidPassword(groups = {OnCreate.class, OnUpdate.class})
     private String password;
     private Boolean active = true;
 
     @Valid
-    @NotNull(message = "User Details required!")
+    @NotNull(groups = OnCreate.class, message = "User Details required!")
     private UserDetailsRequestDto userDetails;
 }
