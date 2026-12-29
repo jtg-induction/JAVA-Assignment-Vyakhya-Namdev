@@ -11,6 +11,8 @@ import social.socialnetwork.model.dto.UserRequestDto;
 import social.socialnetwork.model.dto.ResidentialDetailsRequestDto;
 import social.socialnetwork.model.dto.OfficialDetailsRequestDto;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring")
 public interface UserMapper {
     @Mapping(target = "password", source = "encodedPassword")
@@ -63,4 +65,9 @@ public interface UserMapper {
     @Mapping(target = "active", source = "isActive")
     @Mapping(target = "lastModified", source = "updatedAt")
     AuthenticationUserDetailsResponseDto toAuthenticationUserDetailsResponseDto(Users user);
+
+    @Mapping(target = "userId", source = "id")
+    ActiveUserResponseDto toActiveUserResponse(Users user);
+
+    List<ActiveUserResponseDto> toActiveUserResponseList(List<Users> users);
 }

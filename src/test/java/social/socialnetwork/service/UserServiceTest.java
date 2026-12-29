@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ import social.socialnetwork.model.dto.TokenReponseDto;
 import social.socialnetwork.model.dto.UserDetailsRequestDto;
 import social.socialnetwork.model.dto.UserRequestDto;
 import social.socialnetwork.model.dto.UserResponseDto;
+import social.socialnetwork.model.dto.ActiveUserResponseDto;
 import social.socialnetwork.model.entity.OfficialDetails;
 import social.socialnetwork.model.entity.ResidentialDetails;
 import social.socialnetwork.model.entity.Users;
@@ -589,5 +591,81 @@ class UserServiceTest {
         assertEquals("User not found with id: 99", ex.getReason());
         verify(usersRepository, never()).delete(any(Users.class));
         verify(userMapper, never()).toUserResponseDto(any(), any(), any());
+    }
+
+    @Test
+    void getUser_Success() {
+        UserResponseDto expectedResponse =
+                UserResponseDto.builder()
+                        .userId(1L)
+                        .email("vyakhya.namdev@example.com")
+                        .active(true)
+                        .build();
+
+        when(usersRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(userMapper.toUserResponseDto(
+                existingUser,
+                existingUser.getResidentialDetails(),
+                existingUser.getOfficialDetails()))
+                .thenReturn(expectedResponse);
+
+        UserResponseDto response = userService.getUser(1L);
+        assertNotNull(response);
+        assertEquals(1L, response.getUserId());
+        assertEquals("vyakhya.namdev@example.com", response.getEmail());
+        verify(usersRepository, times(1)).findById(1L);
+        verify(userMapper, times(1))
+                .toUserResponseDto(
+                        existingUser,
+                        existingUser.getResidentialDetails(),
+                        existingUser.getOfficialDetails());
+    }
+
+    @Test
+    void getUser_UserNotFound_ThrowsNotFound() {
+        when(usersRepository.findById(99L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class, () -> userService.getUser(99L));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("User not found with id: 99", ex.getReason());
+        verify(userMapper, never()).toUserResponseDto(any(), any(), any());
+    }
+
+    @Test
+    void getAllUsers_ReturnsActiveUsersList() {
+        Users user2 = new Users();
+        user2.setId(2L);
+        user2.setEmail("second.user@example.com");
+        user2.setIsActive(true);
+
+        List<Users> users = List.of(existingUser, user2);
+        List<ActiveUserResponseDto> expectedDtos = List.of(
+                ActiveUserResponseDto.builder().userId(1L).email("vyakhya.namdev@example.com").build(),
+                ActiveUserResponseDto.builder().userId(2L).email("second.user@example.com").build()
+        );
+
+        when(usersRepository.findAllByIsActiveTrue()).thenReturn(users);
+        when(userMapper.toActiveUserResponseList(users)).thenReturn(expectedDtos);
+
+        List<ActiveUserResponseDto> response = userService.getAllUsers();
+        assertNotNull(response);
+        assertEquals(2, response.size());
+        assertEquals(1L, response.get(0).getUserId());
+        assertEquals("vyakhya.namdev@example.com", response.get(0).getEmail());
+        verify(usersRepository, times(1)).findAllByIsActiveTrue();
+        verify(userMapper, times(1)).toActiveUserResponseList(users);
+    }
+
+    @Test
+    void getAllUsers_NoActiveUsers_ReturnsEmptyList() {
+        when(usersRepository.findAllByIsActiveTrue()).thenReturn(List.of());
+        when(userMapper.toActiveUserResponseList(List.of())).thenReturn(List.of());
+
+        List<ActiveUserResponseDto> response = userService.getAllUsers();
+        assertNotNull(response);
+        assertTrue(response.isEmpty());
+        verify(usersRepository, times(1)).findAllByIsActiveTrue();
+        verify(userMapper, times(1)).toActiveUserResponseList(List.of());
     }
 }
