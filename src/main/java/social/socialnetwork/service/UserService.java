@@ -6,15 +6,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import social.socialnetwork.mapper.UserMapper;
 import social.socialnetwork.model.dto.*;
+import social.socialnetwork.model.entity.OfficialDetails;
+import social.socialnetwork.model.entity.ResidentialDetails;
 import social.socialnetwork.model.entity.Users;
 import social.socialnetwork.repository.OfficialDetailsRepository;
 import social.socialnetwork.repository.ResidentialDetailsRepository;
 import social.socialnetwork.repository.UsersRepository;
+
+import java.time.Instant;
 
 @Slf4j
 @Service
@@ -131,5 +136,83 @@ public class UserService {
             }
         }
         return "Duplicate entry found!";
+    }
+
+    @Transactional
+    public UserResponseDto updateUser(Long userId, UserRequestDto request) {
+        log.info("Starting user update for userId: {}", userId);
+        Users user = usersRepository.findById(userId)
+                .orElseThrow(() -> {
+                    log.warn("User update failed, user not found with id: {}", userId);
+                    return new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "User not found with id: " + userId);
+                });
+
+        if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())) {
+            if (usersRepository.existsByEmail(request.getEmail())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "Email is already in use!");
+            }
+            user.setEmail(request.getEmail());
+        }
+
+        if (request.getPassword() != null) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+
+        if (request.getActive() != null) {
+            user.setIsActive(request.getActive());
+        }
+
+        // Updating UserDetails
+        if (request.getUserDetails() != null) {
+            updateUserDetails(user, request.getUserDetails());
+        }
+
+        Users savedUser = usersRepository.save(user);
+        log.info("Successfully updated user for userId: {}", savedUser.getId());
+        return userMapper.toUserResponseDto(
+                savedUser, savedUser.getResidentialDetails(), savedUser.getOfficialDetails());
+    }
+
+    private void updateUserDetails(Users user, UserDetailsRequestDto request) {
+        log.debug("Updating user details for userId: {}", user.getId());
+        if (request.getFirstName() != null) user.setFirstName(request.getFirstName());
+        if (request.getLastName() != null) user.setLastName(request.getLastName());
+        if (request.getAge() != null) user.setAge(request.getAge());
+        if (request.getGender() != null) user.setGender(request.getGender());
+        if (request.getMaritalStatus() != null) user.setMaritalStatus(request.getMaritalStatus());
+        if (request.getResidentialDetails() != null) {
+            updateResidentialDetails(user, request.getResidentialDetails());
+        }
+        if (request.getOfficialDetails() != null) {
+            updateOfficialDetails(user, request.getOfficialDetails());
+        }
+    }
+
+    private void updateResidentialDetails(Users user, ResidentialDetailsRequestDto request) {
+        log.debug("Updating residential details for userId: {}", user.getId());
+        ResidentialDetails res = user.getResidentialDetails();
+
+        if (request.getAddress() != null) res.setAddress(request.getAddress());
+        if (request.getCity() != null) res.setCity(request.getCity());
+        if (request.getState() != null) res.setState(request.getState());
+        if (request.getCountry() != null) res.setCountry(request.getCountry());
+        if (request.getContactNumber1() != null) res.setContactNumber1(request.getContactNumber1());
+        if (request.getContactNumber2() != null) res.setContactNumber2(request.getContactNumber2());
+    }
+
+    private void updateOfficialDetails(Users user, OfficialDetailsRequestDto request) {
+        log.debug("Updating official details for userId: {}", user.getId());
+        OfficialDetails off = user.getOfficialDetails();
+
+        if (request.getEmployeeCode() != null) off.setEmployeeCode(request.getEmployeeCode());
+        if (request.getAddress() != null) off.setAddress(request.getAddress());
+        if (request.getCity() != null) off.setCity(request.getCity());
+        if (request.getState() != null) off.setState(request.getState());
+        if (request.getCountry() != null) off.setCountry(request.getCountry());
+        if (request.getCompanyContactNumber() != null) off.setContactNumber(request.getCompanyContactNumber());
+        if (request.getCompanyEmail() != null) off.setCompanyEmail(request.getCompanyEmail());
+        if (request.getCompanyName() != null) off.setCompanyName(request.getCompanyName());
     }
 }

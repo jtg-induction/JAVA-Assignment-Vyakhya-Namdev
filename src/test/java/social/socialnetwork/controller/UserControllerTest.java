@@ -2,6 +2,7 @@ package social.socialnetwork.controller;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.time.Instant;
@@ -294,5 +295,46 @@ class UserControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
         assertEquals("New password must be different from the old password!", ex.getReason());
         verify(userService, times(1)).updatePassword(request);
+    }
+
+    @Test
+    void updateUser_ValidRequest_ReturnsOkResponse() {
+        when(userService.updateUser(eq(1L), any(UserRequestDto.class))).thenReturn(responseDto);
+
+        ResponseEntity<UserResponseDto> response = userController.updateUser(1L, requestDto);
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(1L, response.getBody().getUserId());
+        assertEquals("vyakhya.namdev@example.com", response.getBody().getEmail());
+        assertTrue(response.getBody().getActive());
+        verify(userService, times(1)).updateUser(1L, requestDto);
+    }
+
+    @Test
+    void updateUser_UserNotFound_ThrowsIllegalArgumentException() {
+        when(userService.updateUser(eq(99L), any(UserRequestDto.class)))
+                .thenThrow(new IllegalArgumentException("User not found with id: 99"));
+
+        IllegalArgumentException ex =
+                assertThrows(IllegalArgumentException.class,
+                        () -> userController.updateUser(99L, requestDto));
+
+        assertEquals("User not found with id: 99", ex.getMessage());
+        verify(userService, times(1)).updateUser(99L, requestDto);
+    }
+
+    @Test
+    void updateUser_DuplicateEmail_ThrowsIllegalArgumentException() {
+        when(userService.updateUser(eq(1L), any(UserRequestDto.class)))
+                .thenThrow(new IllegalArgumentException("Email is already in use!"));
+
+        IllegalArgumentException ex =
+                assertThrows(IllegalArgumentException.class,
+                        () -> userController.updateUser(1L, requestDto));
+
+        assertEquals("Email is already in use!", ex.getMessage());
+        verify(userService, times(1)).updateUser(1L, requestDto);
     }
 }

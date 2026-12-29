@@ -5,8 +5,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
@@ -16,6 +19,8 @@ import social.socialnetwork.model.dto.UserResponseDto;
 import social.socialnetwork.model.dto.PasswordUpdateResponseDto;
 import social.socialnetwork.model.dto.PasswordUpdateRequestDto;
 import social.socialnetwork.service.UserService;
+import social.socialnetwork.validation.groups.OnCreate;
+import social.socialnetwork.validation.groups.OnUpdate;
 
 @Slf4j
 @RestController
@@ -25,7 +30,7 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/user")
-    public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserRequestDto request){
+    public ResponseEntity<UserResponseDto> createUser(@Validated(OnCreate.class) @RequestBody UserRequestDto request){
         log.info("Received request to create a new user");
         UserResponseDto response = userService.createUser(request);
         log.info("User created successfully");
@@ -45,6 +50,14 @@ public class UserController {
         log.info("Received request to update user password");
         PasswordUpdateResponseDto response = userService.updatePassword(request);
         log.info("User password updated successfully");
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PutMapping("/user/{id}")
+    public ResponseEntity<UserResponseDto> updateUser(@PathVariable Long id, @Validated(OnUpdate.class) @RequestBody UserRequestDto request){
+        log.info("Received request to update user details for userId: {}", id);
+        UserResponseDto response = userService.updateUser(id, request);
+        log.info("Updated user details successfully for userId: {}", id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

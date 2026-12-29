@@ -6,29 +6,31 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import social.socialnetwork.model.enums.Gender;
 import social.socialnetwork.model.enums.MaritalStatus;
+import social.socialnetwork.validation.groups.OnCreate;
+import social.socialnetwork.validation.groups.OnUpdate;
 
 @Data
 public class UserDetailsRequestDto {
-    @NotBlank(message = "User First Name required!")
-    @Size(min=2, max=100, message = "First Name should be between 2 to 10 characters")
+    @NotBlank(groups = OnCreate.class, message = "User First Name required!")
+    @Size(min = 2, max = 100, groups = {OnCreate.class, OnUpdate.class}, message = "First Name should be between 2 to 100 characters")
     private String firstName;
 
     private String lastName;
 
-    @NotNull(message = "Age is required!")
+    @NotNull(groups = OnCreate.class, message = "Age is required!")
     private Integer age;
 
-    @NotNull(message = "Gender is required!")
+    @NotNull(groups = OnCreate.class, message = "Gender is required!")
     private Gender gender;
 
-    @NotNull(message = "Marital Status is required!")
+    @NotNull(groups = OnCreate.class, message = "Marital Status is required!")
     private MaritalStatus maritalStatus;
 
     @Valid
-    @NotNull(message = "Residential Details is required")
+    @NotNull(groups = OnCreate.class, message = "Residential Details is required")
     private ResidentialDetailsRequestDto residentialDetails;
 
     @Valid
-    @NotNull(message = "Official Details is required")
+    @NotNull(groups = OnCreate.class, message = "Official Details is required")
     private OfficialDetailsRequestDto officialDetails;
 }
