@@ -337,4 +337,28 @@ class UserControllerTest {
         assertEquals("Email is already in use!", ex.getMessage());
         verify(userService, times(1)).updateUser(1L, requestDto);
     }
+
+    @Test
+    void deleteUser_ValidId_ReturnsOkResponse() {
+        when(userService.deleteUser(1L)).thenReturn(responseDto);
+        ResponseEntity<UserResponseDto> response = userController.deleteUser(1L);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(1L, response.getBody().getUserId());
+        assertEquals("vyakhya.namdev@example.com", response.getBody().getEmail());
+        verify(userService, times(1)).deleteUser(1L);
+    }
+
+    @Test
+    void deleteUser_UserNotFound_ThrowsNotFoundException() {
+        when(userService.deleteUser(99L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with id: 99"));
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class, () -> userController.deleteUser(99L));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("User not found with id: 99", ex.getReason());
+        verify(userService, times(1)).deleteUser(99L);
+    }
 }
