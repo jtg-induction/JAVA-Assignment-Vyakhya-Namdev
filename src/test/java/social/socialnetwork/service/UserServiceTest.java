@@ -549,4 +549,45 @@ class UserServiceTest {
         verify(passwordEncoder, never()).encode(anyString());
         verify(usersRepository, never()).save(any(Users.class));
     }
+
+    @Test
+    void deleteUser_Success() {
+        UserResponseDto expectedResponse =
+                UserResponseDto.builder()
+                        .userId(1L)
+                        .email("vyakhya.namdev@example.com")
+                        .active(true)
+                        .build();
+
+        when(usersRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(userMapper.toUserResponseDto(
+                existingUser,
+                existingUser.getResidentialDetails(),
+                existingUser.getOfficialDetails()))
+                .thenReturn(expectedResponse);
+
+        UserResponseDto response = userService.deleteUser(1L);
+        assertNotNull(response);
+        assertEquals(1L, response.getUserId());
+        assertEquals("vyakhya.namdev@example.com", response.getEmail());
+        verify(usersRepository, times(1)).findById(1L);
+        verify(userMapper, times(1))
+                .toUserResponseDto(
+                        existingUser,
+                        existingUser.getResidentialDetails(),
+                        existingUser.getOfficialDetails());
+        verify(usersRepository, times(1)).delete(existingUser);
+    }
+
+    @Test
+    void deleteUser_UserNotFound_ThrowsNotFound() {
+        when(usersRepository.findById(99L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class, () -> userService.deleteUser(99L));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("User not found with id: 99", ex.getReason());
+        verify(usersRepository, never()).delete(any(Users.class));
+        verify(userMapper, never()).toUserResponseDto(any(), any(), any());
+    }
 }

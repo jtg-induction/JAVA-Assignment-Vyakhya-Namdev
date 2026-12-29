@@ -215,4 +215,23 @@ public class UserService {
         if (request.getCompanyEmail() != null) off.setCompanyEmail(request.getCompanyEmail());
         if (request.getCompanyName() != null) off.setCompanyName(request.getCompanyName());
     }
+
+    @Transactional
+    public UserResponseDto deleteUser(Long userId) {
+        log.info("Started user deletion for userId: {}", userId);
+        Users user = usersRepository.findById(userId)
+                .orElseThrow(() -> {
+                    log.warn("User deletion failed, user not found with id: {}", userId);
+                    return new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "User not found with id: " + userId);
+                });
+
+        // Mapping to response DTO before deleting
+        UserResponseDto response = userMapper.toUserResponseDto(
+                user, user.getResidentialDetails(), user.getOfficialDetails());
+
+        usersRepository.delete(user);
+        log.info("Successfully deleted user and associated details for userId: {}", userId);
+        return response;
+    }
 }
