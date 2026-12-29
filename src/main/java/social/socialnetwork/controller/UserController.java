@@ -9,6 +9,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,9 +20,12 @@ import social.socialnetwork.model.dto.UserRequestDto;
 import social.socialnetwork.model.dto.UserResponseDto;
 import social.socialnetwork.model.dto.PasswordUpdateResponseDto;
 import social.socialnetwork.model.dto.PasswordUpdateRequestDto;
+import social.socialnetwork.model.dto.ActiveUserResponseDto;
 import social.socialnetwork.service.UserService;
 import social.socialnetwork.validation.groups.OnCreate;
 import social.socialnetwork.validation.groups.OnUpdate;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -67,6 +71,22 @@ public class UserController {
         log.info("Received request to delete user with userId: {}", id);
         UserResponseDto response = userService.deleteUser(id);
         log.info("Deleted user successfully for userId: {}", id);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @GetMapping("/users/{id}")
+    public ResponseEntity<UserResponseDto> getUser(@PathVariable Long id){
+        log.info("Received request to get user details with userId: {}", id);
+        UserResponseDto response = userService.getUser(id);
+        log.info("Recieved User Details with userId: {}", id);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @GetMapping("/users")
+    public ResponseEntity<List<ActiveUserResponseDto>> getAllUsers() {
+        log.info("Received request to fetch all active users");
+        List<ActiveUserResponseDto> response = userService.getAllUsers();
+        log.info("Fetched {} active users successfully", response.size());
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

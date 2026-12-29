@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.time.Instant;
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +24,7 @@ import social.socialnetwork.model.dto.OfficialDetailsRequestDto;
 import social.socialnetwork.model.dto.PasswordUpdateRequestDto;
 import social.socialnetwork.model.dto.PasswordUpdateResponseDto;
 import social.socialnetwork.model.dto.ResidentialDetailsRequestDto;
+import social.socialnetwork.model.dto.ActiveUserResponseDto;
 import social.socialnetwork.model.dto.TokenReponseDto;
 import social.socialnetwork.model.dto.UserDetailsRequestDto;
 import social.socialnetwork.model.dto.UserRequestDto;
@@ -360,5 +363,47 @@ class UserControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
         assertEquals("User not found with id: 99", ex.getReason());
         verify(userService, times(1)).deleteUser(99L);
+    }
+
+    @Test
+    void getUser_ValidId_ReturnsOkResponse() {
+        when(userService.getUser(1L)).thenReturn(responseDto);
+        ResponseEntity<UserResponseDto> response = userController.getUser(1L);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(1L, response.getBody().getUserId());
+        assertEquals("vyakhya.namdev@example.com", response.getBody().getEmail());
+        verify(userService, times(1)).getUser(1L);
+    }
+
+    @Test
+    void getUser_UserNotFound_ThrowsNotFoundException() {
+        when(userService.getUser(99L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with id: 99"));
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class, () -> userController.getUser(99L));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("User not found with id: 99", ex.getReason());
+        verify(userService, times(1)).getUser(99L);
+    }
+
+    @Test
+    void getAllUsers_ReturnsListOfActiveUsers() {
+        List<ActiveUserResponseDto> activeUsers = List.of(
+                ActiveUserResponseDto.builder().userId(1L).email("user1@example.com").build(),
+                ActiveUserResponseDto.builder().userId(2L).email("user2@example.com").build()
+        );
+        when(userService.getAllUsers()).thenReturn(activeUsers);
+        ResponseEntity<List<ActiveUserResponseDto>> response = userController.getAllUsers();
+
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(2, response.getBody().size());
+        assertEquals(1L, response.getBody().get(0).getUserId());
+        assertEquals("user1@example.com", response.getBody().get(0).getEmail());
+        verify(userService, times(1)).getAllUsers();
     }
 }

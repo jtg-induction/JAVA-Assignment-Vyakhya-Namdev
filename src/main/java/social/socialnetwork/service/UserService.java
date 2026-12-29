@@ -1,12 +1,11 @@
 package social.socialnetwork.service;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,6 +19,7 @@ import social.socialnetwork.repository.ResidentialDetailsRepository;
 import social.socialnetwork.repository.UsersRepository;
 
 import java.time.Instant;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -233,5 +233,28 @@ public class UserService {
         usersRepository.delete(user);
         log.info("Successfully deleted user and associated details for userId: {}", userId);
         return response;
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponseDto getUser(Long userId){
+        log.info("Started fetching user details with id: {}", userId);
+        Users user = usersRepository.findById(userId)
+                .orElseThrow(() -> {
+                    return new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "User not found with id: " + userId);
+                });
+        log.info("Successsfully user details fetched with user id: {}", userId);
+        return userMapper.toUserResponseDto(
+                user, user.getResidentialDetails(), user.getOfficialDetails()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<ActiveUserResponseDto> getAllUsers() {
+        log.info("Fetching all active users from database");
+        List<Users> users = usersRepository.findAllByIsActiveTrue();
+        List<ActiveUserResponseDto> activeUsers = userMapper.toActiveUserResponseList(users);
+        log.info("Found {} active users", activeUsers.size());
+        return activeUsers;
     }
 }
