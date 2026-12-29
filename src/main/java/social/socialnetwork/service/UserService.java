@@ -82,12 +82,12 @@ public class UserService {
         String email = request.getEmail().trim().toLowerCase();
         Users user = usersRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, StringConstants.INVALID_CREDENTIALS
+                        HttpStatus.UNAUTHORIZED, "Invalid Credentials Provided!"
                 ));
 
         if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, StringConstants.INVALID_PASSWORD_PROVIDED
+                    HttpStatus.UNAUTHORIZED, "Invalid Password Provided!"
             );
         }
 
@@ -95,13 +95,13 @@ public class UserService {
         String confirmNewPassword = request.getConfirmNewPassword();
         if (!newPassword.equals(confirmNewPassword)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, StringConstants.PASSWORD_MISMATCH
+                    HttpStatus.BAD_REQUEST, "New password and confirm password do not match!"
             );
         }
 
         if (passwordEncoder.matches(newPassword, user.getPassword())) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, StringConstants.OLD_PASSWORD_MATCHES
+                    HttpStatus.BAD_REQUEST, "New password must be different from the old password!"
             );
         }
 
@@ -111,7 +111,7 @@ public class UserService {
 
         log.info("User password updated successfully");
         PasswordUpdateResponseDto response = new PasswordUpdateResponseDto();
-        response.setMessage(StringConstants.PASSWORD_UPDATED);
+        response.setMessage("Password updated successfully!");
         return response;
     }
 

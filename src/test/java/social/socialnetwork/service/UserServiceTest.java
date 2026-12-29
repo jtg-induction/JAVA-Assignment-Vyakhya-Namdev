@@ -299,7 +299,7 @@ class UserServiceTest {
         PasswordUpdateResponseDto response = userService.updatePassword(passwordUpdateRequestDto);
 
         assertNotNull(response);
-        assertEquals(StringConstants.PASSWORD_UPDATED, response.getMessage());
+        assertEquals("Password updated successfully!", response.getMessage());
         assertEquals("$2a$10$newHashedPassword", existingUser.getPassword());
         verify(usersRepository, times(1)).findByEmail(normalizedEmail);
         verify(passwordEncoder, times(1)).matches("Vyakhya@123", "$2a$10$hashedPassword");
@@ -318,7 +318,7 @@ class UserServiceTest {
                         () -> userService.updatePassword(passwordUpdateRequestDto));
 
         assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
-        assertEquals(StringConstants.INVALID_CREDENTIALS, ex.getReason());
+        assertEquals("Invalid Credentials Provided!", ex.getReason());
         verify(passwordEncoder, never()).matches(anyString(), anyString());
         verify(passwordEncoder, never()).encode(anyString());
         verify(usersRepository, never()).save(any(Users.class));
@@ -335,7 +335,7 @@ class UserServiceTest {
                         () -> userService.updatePassword(passwordUpdateRequestDto));
 
         assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
-        assertEquals(StringConstants.INVALID_PASSWORD_PROVIDED, ex.getReason());
+        assertEquals("Invalid Password Provided!", ex.getReason());
         verify(passwordEncoder, never()).encode(anyString());
         verify(usersRepository, never()).save(any(Users.class));
     }
@@ -352,7 +352,7 @@ class UserServiceTest {
                         () -> userService.updatePassword(passwordUpdateRequestDto));
 
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
-        assertEquals(StringConstants.PASSWORD_MISMATCH, ex.getReason());
+        assertEquals("New password and confirm password do not match!", ex.getReason());
         verify(passwordEncoder, never()).encode(anyString());
         verify(usersRepository, never()).save(any(Users.class));
     }
@@ -370,7 +370,7 @@ class UserServiceTest {
                         () -> userService.updatePassword(passwordUpdateRequestDto));
 
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
-        assertEquals(StringConstants.OLD_PASSWORD_MATCHES, ex.getReason());
+        assertEquals("New password must be different from the old password!", ex.getReason());
         verify(passwordEncoder, never()).encode(anyString());
         verify(usersRepository, never()).save(any(Users.class));
     }

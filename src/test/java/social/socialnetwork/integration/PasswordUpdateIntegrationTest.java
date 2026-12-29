@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
-import social.socialnetwork.constants.StringConstants;
 import social.socialnetwork.model.entity.Users;
 import social.socialnetwork.repository.UsersRepository;
 
@@ -33,9 +32,9 @@ class PasswordUpdateIntegrationTest extends BaseIntegrationTest {
             String email, String oldPassword, String newPassword, String confirmNewPassword) {
         Map<String, String> payload = new HashMap<>();
         payload.put("email", email);
-        payload.put(StringConstants.OLD_PASSWORD, oldPassword);
-        payload.put(StringConstants.NEW_PASSWORD, newPassword);
-        payload.put(StringConstants.CONFIRM_NEW_PASSWORD, confirmNewPassword);
+        payload.put("old_password", oldPassword);
+        payload.put("new_password", newPassword);
+        payload.put("confirm_new_password", confirmNewPassword);
         return payload;
     }
 
@@ -50,10 +49,10 @@ class PasswordUpdateIntegrationTest extends BaseIntegrationTest {
                         "NewVyakhya@123");
 
         mockMvc.perform(post(ENDPOINT)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(payload)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(payload)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value(StringConstants.PASSWORD_UPDATED));
+                .andExpect(jsonPath("$.message").value("Password updated successfully!"));
         Users updatedUser = usersRepository.findByEmail("vyakhya.namdev@example.com").orElseThrow();
         assertTrue(passwordEncoder.matches("NewVyakhya@123", updatedUser.getPassword()));
     }
@@ -69,8 +68,8 @@ class PasswordUpdateIntegrationTest extends BaseIntegrationTest {
                         "NewVyakhya@123");
 
         mockMvc.perform(post(ENDPOINT)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(payload)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(payload)))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -85,8 +84,8 @@ class PasswordUpdateIntegrationTest extends BaseIntegrationTest {
                         "NewVyakhya@123");
 
         mockMvc.perform(post(ENDPOINT)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(payload)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(payload)))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -101,8 +100,8 @@ class PasswordUpdateIntegrationTest extends BaseIntegrationTest {
                         "Different@123");
 
         mockMvc.perform(post(ENDPOINT)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(payload)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(payload)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -117,8 +116,8 @@ class PasswordUpdateIntegrationTest extends BaseIntegrationTest {
                         "Vyakhya@123");
 
         mockMvc.perform(post(ENDPOINT)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(payload)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(payload)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -133,8 +132,8 @@ class PasswordUpdateIntegrationTest extends BaseIntegrationTest {
                         "NewVyakhya@123");
 
         mockMvc.perform(post(ENDPOINT)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(payload)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(payload)))
                 .andExpect(status().isBadRequest());
     }
 }
