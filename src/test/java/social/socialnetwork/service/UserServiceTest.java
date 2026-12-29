@@ -22,6 +22,8 @@ import social.socialnetwork.model.dto.AuthenticateUserRequestDto;
 import social.socialnetwork.model.dto.AuthenticateUserResponseDto;
 import social.socialnetwork.model.dto.AuthenticationUserDetailsResponseDto;
 import social.socialnetwork.model.dto.OfficialDetailsRequestDto;
+import social.socialnetwork.model.dto.PasswordUpdateRequestDto;
+import social.socialnetwork.model.dto.PasswordUpdateResponseDto;
 import social.socialnetwork.model.dto.ResidentialDetailsRequestDto;
 import social.socialnetwork.model.dto.TokenReponseDto;
 import social.socialnetwork.model.dto.UserDetailsRequestDto;
@@ -47,6 +49,7 @@ class UserServiceTest {
     @InjectMocks private UserService userService;
     private UserRequestDto requestDto;
     private AuthenticateUserRequestDto authRequestDto;
+    private PasswordUpdateRequestDto passwordUpdateRequestDto;
     private Users existingUser;
     private final long expirationMinutes = 60L;
 
@@ -89,6 +92,13 @@ class UserServiceTest {
         authRequestDto = new AuthenticateUserRequestDto();
         authRequestDto.setEmail("  Vyakhya.Namdev@Example.com  ");
         authRequestDto.setPassword("Vyakhya@123");
+
+        passwordUpdateRequestDto = new PasswordUpdateRequestDto();
+        passwordUpdateRequestDto.setEmail("  Vyakhya.Namdev@Example.com  ");
+        passwordUpdateRequestDto.setOldPassword("Vyakhya@123");
+        passwordUpdateRequestDto.setNewPassword("NewVyakhya@123");
+        passwordUpdateRequestDto.setConfirmNewPassword("NewVyakhya@123");
+
         existingUser = new Users();
         existingUser.setId(1L);
         existingUser.setEmail("vyakhya.namdev@example.com");
@@ -276,5 +286,92 @@ class UserServiceTest {
         assertEquals("Invalid Credentials Provided!", ex.getReason());
         verify(tokenService, never()).generateJWTToken(any(), anyLong());
         verify(userMapper, never()).toAuthenticateUserResponseDto(any(), anyString(), anyLong());
+    }
+
+    @Test
+    void updatePassword_Success() {
+        String normalizedEmail = "vyakhya.namdev@example.com";
+        when(usersRepository.findByEmail(normalizedEmail)).thenReturn(Optional.of(existingUser));
+        when(passwordEncoder.matches("Vyakhya@123", "$2a$10$hashedPassword")).thenReturn(true);
+        when(passwordEncoder.matches("NewVyakhya@123", "$2a$10$hashedPassword")).thenReturn(false);
+        when(passwordEncoder.encode("NewVyakhya@123")).thenReturn("$2a$10$newHashedPassword");
+
+        PasswordUpdateResponseDto response = userService.updatePassword(passwordUpdateRequestDto);
+
+        assertNotNull(response);
+        assertEquals("Password updated successfully!", response.getMessage());
+        assertEquals("$2a$10$newHashedPassword", existingUser.getPassword());
+        verify(usersRepository, times(1)).findByEmail(normalizedEmail);
+        verify(passwordEncoder, times(1)).matches("Vyakhya@123", "$2a$10$hashedPassword");
+        verify(passwordEncoder, times(1)).matches("NewVyakhya@123", "$2a$10$hashedPassword");
+        verify(passwordEncoder, times(1)).encode("NewVyakhya@123");
+        verify(usersRepository, times(1)).save(existingUser);
+    }
+
+    @Test
+    void updatePassword_UserNotFound_ThrowsUnauthorized() {
+        String normalizedEmail = "vyakhya.namdev@example.com";
+        when(usersRepository.findByEmail(normalizedEmail)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userService.updatePassword(passwordUpdateRequestDto));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertEquals("Invalid Credentials Provided!", ex.getReason());
+        verify(passwordEncoder, never()).matches(anyString(), anyString());
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(usersRepository, never()).save(any(Users.class));
+    }
+
+    @Test
+    void updatePassword_InvalidOldPassword_ThrowsUnauthorized() {
+        String normalizedEmail = "vyakhya.namdev@example.com";
+        when(usersRepository.findByEmail(normalizedEmail)).thenReturn(Optional.of(existingUser));
+        when(passwordEncoder.matches("Vyakhya@123", "$2a$10$hashedPassword")).thenReturn(false);
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userService.updatePassword(passwordUpdateRequestDto));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertEquals("Invalid Password Provided!", ex.getReason());
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(usersRepository, never()).save(any(Users.class));
+    }
+
+    @Test
+    void updatePassword_PasswordMismatch_ThrowsBadRequest() {
+        String normalizedEmail = "vyakhya.namdev@example.com";
+        passwordUpdateRequestDto.setConfirmNewPassword("Different@123");
+        when(usersRepository.findByEmail(normalizedEmail)).thenReturn(Optional.of(existingUser));
+        when(passwordEncoder.matches("Vyakhya@123", "$2a$10$hashedPassword")).thenReturn(true);
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userService.updatePassword(passwordUpdateRequestDto));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        assertEquals("New password and confirm password do not match!", ex.getReason());
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(usersRepository, never()).save(any(Users.class));
+    }
+
+    @Test
+    void updatePassword_SameAsOldPassword_ThrowsBadRequest() {
+        String normalizedEmail = "vyakhya.namdev@example.com";
+        passwordUpdateRequestDto.setNewPassword("Vyakhya@123");
+        passwordUpdateRequestDto.setConfirmNewPassword("Vyakhya@123");
+        when(usersRepository.findByEmail(normalizedEmail)).thenReturn(Optional.of(existingUser));
+        when(passwordEncoder.matches("Vyakhya@123", "$2a$10$hashedPassword")).thenReturn(true);
+
+        ResponseStatusException ex =
+                assertThrows(ResponseStatusException.class,
+                        () -> userService.updatePassword(passwordUpdateRequestDto));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        assertEquals("New password must be different from the old password!", ex.getReason());
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(usersRepository, never()).save(any(Users.class));
     }
 }

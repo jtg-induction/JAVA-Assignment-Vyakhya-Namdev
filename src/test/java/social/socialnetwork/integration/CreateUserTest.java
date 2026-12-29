@@ -29,14 +29,13 @@ class CreateUserTest extends BaseIntegrationTest {
                 "last_name": "Namdev",
                 "age": 24,
                 "gender": "FEMALE",
-                "martial_status": "SINGLE",
+                "marital_status": "SINGLE",
                 "residential_details": {
                   "address": "123 Sector 14, DLF Colony",
                   "city": "Gurugram",
                   "state": "Haryana",
                   "country": "India",
-                  "contact_no_1": "+919876543210",
-                  "contact_no_2": "+919812345678"
+                  "contact_number1": "+919876543210"
                 },
                 "official_details": {
                   "employee_code": "%s",
@@ -44,8 +43,8 @@ class CreateUserTest extends BaseIntegrationTest {
                   "city": "Gurugram",
                   "state": "Haryana",
                   "country": "India",
-                  "company_contact_no": "+911244567890",
-                  "company_contact_email": "%s",
+                  "company_contact_number": "+911244567890",
+                  "company_email": "%s",
                   "company_name": "ABC"
                 }
               }

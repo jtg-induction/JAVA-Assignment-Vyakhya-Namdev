@@ -13,6 +13,14 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+logging:
+  level:
+    root: INFO
+    social.socialnetwork: DEBUG
+
+  file:
+    name: logs/application.log
+
 jwt:
   secret: ${JWT_SECRET}
   expiration-minutes: ${EXPIRATION_TIME}

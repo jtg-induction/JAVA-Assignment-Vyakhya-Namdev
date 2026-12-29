@@ -2,6 +2,7 @@ package social.socialnetwork.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -15,7 +16,7 @@ import social.socialnetwork.repository.OfficialDetailsRepository;
 import social.socialnetwork.repository.ResidentialDetailsRepository;
 import social.socialnetwork.repository.UsersRepository;
 
-
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -51,6 +52,8 @@ public class UserService {
             user.getResidentialDetails().setUser(user);
             user.getOfficialDetails().setUser(user);
             Users savedUser = usersRepository.saveAndFlush(user);
+
+            log.info("User created successfully");
             return userMapper.toUserResponseDto(savedUser, savedUser.getResidentialDetails(), savedUser.getOfficialDetails());
         } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, duplicateFeildException(ex));
@@ -72,6 +75,44 @@ public class UserService {
 
         String token = tokenService.generateJWTToken(user, expirationMinutes);
         return userMapper.toAuthenticateUserResponseDto(user, token, expirationMinutes);
+    }
+
+    @Transactional
+    public PasswordUpdateResponseDto updatePassword(PasswordUpdateRequestDto request) {
+        String email = request.getEmail().trim().toLowerCase();
+        Users user = usersRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Invalid Credentials Provided!"
+                ));
+
+        if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Invalid Password Provided!"
+            );
+        }
+
+        String newPassword = request.getNewPassword();
+        String confirmNewPassword = request.getConfirmNewPassword();
+        if (!newPassword.equals(confirmNewPassword)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "New password and confirm password do not match!"
+            );
+        }
+
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "New password must be different from the old password!"
+            );
+        }
+
+        String hashedNewPassword = passwordEncoder.encode(newPassword);
+        user.setPassword(hashedNewPassword);
+        usersRepository.save(user);
+
+        log.info("User password updated successfully");
+        PasswordUpdateResponseDto response = new PasswordUpdateResponseDto();
+        response.setMessage("Password updated successfully!");
+        return response;
     }
 
     private String duplicateFeildException(DataIntegrityViolationException ex){
