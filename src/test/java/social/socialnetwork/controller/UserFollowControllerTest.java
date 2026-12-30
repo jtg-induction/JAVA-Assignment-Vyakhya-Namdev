@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.server.ResponseStatusException;
+import social.socialnetwork.model.dto.FollowListResponseDto;
 import social.socialnetwork.model.dto.UpdateFollowingRequestDto;
 import social.socialnetwork.model.dto.UpdateFollowingResponseDto;
 import social.socialnetwork.service.UserFollowService;
@@ -90,5 +91,67 @@ class UserFollowControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
         assertEquals("User not found!", ex.getReason());
         verify(userFollowService, times(1)).updateUserFollowingList(99L, requestDto);
+    }
+
+    @Test
+    void getUsersFollowedBy_ValidUserId_ReturnsOkResponse() {
+        FollowListResponseDto responseDto = new FollowListResponseDto();
+        responseDto.setUserId(1L);
+        responseDto.setFollowingIds(List.of(2L, 3L));
+        when(userFollowService.getUsersFollowedBy(1L)).thenReturn(responseDto);
+
+        ResponseEntity<FollowListResponseDto> response = userFollowController.getUsersFollowedBy(1L);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(1L, response.getBody().getUserId());
+        assertEquals(List.of(2L, 3L), response.getBody().getFollowingIds());
+        assertNull(response.getBody().getFollowerIds());
+        verify(userFollowService, times(1)).getUsersFollowedBy(1L);
+    }
+
+    @Test
+    void getUsersFollowedBy_UserNotFound_ThrowsNotFoundException() {
+        when(userFollowService.getUsersFollowedBy(99L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found!"));
+
+        ResponseStatusException ex =
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> userFollowController.getUsersFollowedBy(99L));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("User not found!", ex.getReason());
+        verify(userFollowService, times(1)).getUsersFollowedBy(99L);
+    }
+
+    @Test
+    void getUserFollowers_ValidUserId_ReturnsOkResponse() {
+        FollowListResponseDto responseDto = new FollowListResponseDto();
+        responseDto.setUserId(2L);
+        responseDto.setFollowerIds(List.of(1L, 3L));
+
+        when(userFollowService.getUserFollowers(2L)).thenReturn(responseDto);
+        ResponseEntity<FollowListResponseDto> response = userFollowController.getUserFollowers(2L);
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(2L, response.getBody().getUserId());
+        assertEquals(List.of(1L, 3L), response.getBody().getFollowerIds());
+        assertNull(response.getBody().getFollowingIds());
+        verify(userFollowService, times(1)).getUserFollowers(2L);
+    }
+
+    @Test
+    void getUserFollowers_UserNotFound_ThrowsNotFoundException() {
+        when(userFollowService.getUserFollowers(99L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found!"));
+
+        ResponseStatusException ex =
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> userFollowController.getUserFollowers(99L));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("User not found!", ex.getReason());
+        verify(userFollowService, times(1)).getUserFollowers(99L);
     }
 }
