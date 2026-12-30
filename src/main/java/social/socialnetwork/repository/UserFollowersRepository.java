@@ -1,5 +1,6 @@
 package social.socialnetwork.repository;
 
+import java.util.List;
 import java.util.Set;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -36,4 +37,10 @@ public interface UserFollowersRepository extends JpaRepository<UserFollowers, Us
             AND u.is_active = true
           """, nativeQuery = true)
     void insertNewFollows(@Param("userId") Long userId, @Param("newIds") Set<Long> newIds);
+
+    @Query("SELECT uf.id.followingId FROM UserFollowers uf WHERE uf.id.userId = :userId")
+    List<Long> findFollowingIdsByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT uf.id.userId FROM UserFollowers uf WHERE uf.id.followingId = :userId")
+    List<Long> findFollowerIdsByUserId(@Param("userId") Long userId);
 }
