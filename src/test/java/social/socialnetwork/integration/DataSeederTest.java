@@ -6,14 +6,20 @@ import org.springframework.stereotype.Component;
 import social.socialnetwork.model.entity.OfficialDetails;
 import social.socialnetwork.model.entity.ResidentialDetails;
 import social.socialnetwork.model.entity.Users;
+import social.socialnetwork.model.entity.UserFollowers;
+import social.socialnetwork.model.entity.UserFollowersId;
 import social.socialnetwork.model.enums.Gender;
 import social.socialnetwork.model.enums.MaritalStatus;
+import social.socialnetwork.repository.UserFollowersRepository;
 import social.socialnetwork.repository.UsersRepository;
+
+import java.util.List;
 
 @Component
 public class DataSeederTest {
     @Autowired private UsersRepository usersRepository;
     @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private UserFollowersRepository userFollowersRepository;
 
     public Users seedDefaultUser() {
         return seedUser("vyakhya.namdev@example.com", "Vyakhya@123");
@@ -56,5 +62,25 @@ public class DataSeederTest {
 
                     return usersRepository.saveAndFlush(user);
                 });
+    }
+
+    public UserFollowers seedFollow(Users user, Users following) {
+        UserFollowersId id = new UserFollowersId();
+        id.setUserId(user.getId());
+        id.setFollowingId(following.getId());
+        return userFollowersRepository.findById(id)
+                .orElseGet(() -> {
+                    UserFollowers follow = new UserFollowers();
+                    follow.setId(id);
+                    follow.setUser(user);
+                    follow.setFollowing(following);
+                    return userFollowersRepository.saveAndFlush(follow);
+                });
+    }
+
+    public void seedFollows(Users user, List<Users> followingList) {
+        for (Users target : followingList) {
+            seedFollow(user, target);
+        }
     }
 }
